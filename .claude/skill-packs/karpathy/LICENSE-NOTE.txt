@@ -1,0 +1,1 @@
+Per the upstream README (github.com/multica-ai/andrej-karpathy-skills): MIT
