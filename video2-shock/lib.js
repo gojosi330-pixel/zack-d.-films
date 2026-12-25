@@ -1,0 +1,2 @@
+import * as T from 'three';
+export async function load(n){const b=await(await fetch(n+'.bin')).arrayBuffer(),[v,f,k]=new Uint32Array(b,0,3),d=new Float32Array(b,12,v*k),i=new Uint32Array(b,12+v*k*4,f*3),g=new T.BufferGeometry(),ib=new T.InterleavedBuffer(d,k),a=(n,s,o)=>g.setAttribute(n,new T.InterleavedBufferAttribute(ib,s,o));a('position',3,0);a('normal',3,3);a('color',3,6);a('ex',3,9);g.setIndex(new T.BufferAttribute(i,1));return g}

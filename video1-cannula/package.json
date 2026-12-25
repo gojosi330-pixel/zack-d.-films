@@ -1,0 +1,10 @@
+{
+  "name": "video1-cannula",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/cairo": "^5.3.1",
+    "three": "^0.188.0"
+  }
+}
