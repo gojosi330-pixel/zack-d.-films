@@ -8,6 +8,7 @@ Short vertical 3D nursing-education videos in Arabic, for @nurs_osis96.
 | --- | --- |
 | `video1-cannula` | Does the needle stay in your vein after a cannula? (older teal theme) |
 | `video2-shock` | Does a shock restart a stopped heart? (green theme) |
+| `ad-dubai-clinic` | Glass motion-graphics ad for Dubai Nursing Clinic (70 s). `./ad-dubai-clinic/build.sh` gives `out/dubai-clinic-ad.mp4`. Its photos (`img/`) hold patients, so they are not in the repository |
 
 ## Build a video
 

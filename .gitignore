@@ -12,3 +12,6 @@ out/
 .env*
 *.pem
 *.key
+
+# Patient photos stay out of the repository
+ad-dubai-clinic/img/
