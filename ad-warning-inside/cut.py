@@ -54,8 +54,8 @@ def shot(n,t):
     if n=='lobby':return lobby(t)
     if n=='cell':
         f=cover(frac('c1',146+t*F*.8),1.02+.05*t,.5,.52,.35).astype(np.float32)
-        l=f.mean(2,keepdims=True);f=l*.12+f*.88;f=f*np.float32([.72,1.10,1.18])+np.float32([4,12,20]);f+=glow(W/2,H*.44,620,[40,120,185])*(.55+.15*np.sin(t*5));return np.clip(f,0,255).astype(np.uint8)
-    k={'explain':140,'welcome':62,'glucose':64,'shake':62,'walk':62,'bp':62}[n];z=1+.018*t
+        l=f.mean(2,keepdims=True);f=l*.12+f*.88;f=f*np.float32([.8,.92,1.16])+np.float32([6,8,18]);f+=glow(W/2,H*.44,620,[45,95,150])*(.5+.15*np.sin(t*5));return np.clip(f,0,255).astype(np.uint8)
+    k={'explain':140,'welcome':62,'glucose':64,'shake':62,'walk':62,'bp':61}[n];z=1+.018*t
     return cover(seq(n,i,k),z,.5,.45)
 def end(i):return rd(f'fr/ov/{i:04d}.jpg')
 # name, start, transition into it (kind, seconds). Every hand-over continues the same movement: forward, into light.
