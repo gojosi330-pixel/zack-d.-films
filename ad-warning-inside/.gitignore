@@ -2,3 +2,5 @@ ref/*.png
 shots/*.png
 clips/
 fr/
+*.onnx
+out/
