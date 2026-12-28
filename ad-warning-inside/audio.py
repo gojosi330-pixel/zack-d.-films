@@ -11,7 +11,8 @@ def fade(x,a,b):
 def put(o,x,t,g=0):
     i=I(max(0,t));x=x[:max(0,n-i)];o[i:i+len(x)]+=x*db(g)
 v=load('audio/v1.mp3');vo=np.zeros((n,2));ends=[p[0] for p in P[1:]]+[38.6]
-for (a,b,t,*_),nx in zip(P,ends):
+l1=load('audio/line1.mp3');put(vo,fade(l1*np.sqrt((v[:I(2.62)]**2).mean()/(l1**2).mean()),.02,.05),.7)   # re-recorded opening sentence, matched in level
+for (a,b,t,*_),nx in list(zip(P,ends))[1:]:
     lead=.09;e=min(b+.16,(b+nx)/2+.05,len(v)/sr);put(vo,fade(v[I(max(0,a-lead)):I(e)],.02,.05),t-min(lead,a))
 f=np.fft.rfft(vo,axis=0);q=np.fft.rfftfreq(n,1/sr);f*=(1/(1+(70/np.maximum(q,1))**6)*(1+.18*np.exp(-((q-3800)/1800)**2)+.22*np.exp(-((q-130)/60)**2)))[:,None];vo=np.fft.irfft(f,n,axis=0)
 # a little room for the inside-the-body part, dry afterwards

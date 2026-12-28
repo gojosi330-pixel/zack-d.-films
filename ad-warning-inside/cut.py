@@ -31,7 +31,8 @@ def facade(t):
     if FR is None:
         a=cv2.imread('../ad-dubai-clinic/img/front.jpg');b=cv2.edgePreservingFilter(a,flags=1,sigma_s=22,sigma_r=.22);b=cv2.addWeighted(a,.35,b,.65,0)   # painted look, same family as the 3D shots
         h=cv2.cvtColor(b,cv2.COLOR_BGR2HSV).astype(np.float32);h[...,1]=np.clip(h[...,1]*1.18,0,255);b=cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR);FR=cv2.resize(b,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4)
-    k=np.clip((t-1.35)/1.25,0,1)**2.4;z=1+.05*t+4.2*k;q=min(1,k*3);f=cover(FR,z,.625+(.60-.625)*q,.5+(.555-.5)*q,.25)
+    k=float(np.clip(t/2.9,0,1));z=1+.2*k   # slow walk towards the door, anchored above the sign so the full name stays in frame
+    f=cover(FR,z,.605,0,.2)
     return f,k
 CL=None
 def lobby(t):
@@ -50,7 +51,7 @@ def shot(n,t):
         if t>=10.4:return cover(frac('c2',min(361,(12.2+(t-10.4)*1.25)*F)),1,sh=.35)   # he stands up into the sunrise: the bridge to the clinic
         return cover(clip('c2',i),1,sh=.35)
     if n=='facade':
-        f,k=facade(t);g=f.astype(np.float32)+glow(W/2,H*.52,260+500*k,[190,225,255])*(k*.55);return np.clip(g,0,255).astype(np.uint8)
+        return facade(t)[0]
     if n=='lobby':return lobby(t)
     if n=='cell':
         f=cover(frac('c1',146+t*F*.8),1.02+.05*t,.5,.52,.35).astype(np.float32)
@@ -59,7 +60,7 @@ def shot(n,t):
     return cover(seq(n,i,k),z,.5,.45)
 def end(i):return rd(f'fr/ov/{i:04d}.jpg')
 # name, start, transition into it (kind, seconds). Every hand-over continues the same movement: forward, into light.
-T=[('c1',0,None,0),('c2',15.083,'amber',.36),('facade',27.6,'light',.5),('lobby',30.05,'light',.34),('welcome',32.0,'soft',.4),('bp',34.5,'push',.3),('glucose',37.1,'push',.3),('explain',39.7,'push',.3),('cell',45.4,'gold',.5),('shake',47.6,'gold',.5),('walk',50.2,'push',.3),('end',52.75,'light',.5)]
+T=[('c1',0,None,0),('c2',15.083,'amber',.36),('facade',27.6,'wash',.8),('lobby',30.05,'wash',.7),('welcome',32.0,'soft',.4),('bp',34.5,'push',.3),('glucose',37.1,'push',.3),('explain',39.7,'push',.3),('cell',45.4,'gold',.5),('shake',47.6,'gold',.5),('walk',50.2,'push',.3),('end',52.75,'light',.5)]
 def zoom(f,z):return cover(f,z) if z>1.002 else f
 def rblur(f,a):
     if a<.004:return f
@@ -72,6 +73,9 @@ def frame(i):
     B=get(T[j],t)
     if not kind or t>=s+d/2:return B
     k=(t-s+d/2)/d;e=ez(k);A=get(T[j-1],t)
+    if kind=='wash':   # out into clean warm light, then in from it: the two pictures never overlap
+        q=1-2*k if k<.5 else 2*k-1;P=A if k<.5 else B;m=float(ez(q));wl=np.float32([236,247,255]);g=np.clip(m*1.25-.25*np.clip(1-np.hypot((xx-W/2)/W,(yy-H*.45)/H),0,1),0,1)[...,None]
+        return np.clip(P.astype(np.float32)*g+wl*(1-g),0,255).astype(np.uint8)
     if kind=='soft':return cv2.addWeighted(zoom(A,1+.10*e),1-e,zoom(B,1+.10*(1-e)),e,0)
     A=rblur(zoom(A,1+.45*k*k),.16*k);B=rblur(zoom(B,1+.28*(1-k)**2),.12*(1-k));o=cv2.addWeighted(A,1-e,B,e,0).astype(np.float32)
     col={'amber':[50,130,235],'light':[225,242,255],'push':[120,110,80],'gold':[80,185,250]}[kind];m={'amber':.6,'light':.5,'push':.22,'gold':.75}[kind]
