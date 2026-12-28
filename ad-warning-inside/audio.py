@@ -29,20 +29,20 @@ for k,(a,b) in enumerate(seq):
     if k<len(seq)-1:y=y.copy();y[-I(x):]*=np.cos(w)
     put(mu,y,t-(x if k else 0));t+=b-a
 print('music ends',round(t,2));mu*=db(-17)/rms(mu[np.abs(mu[:,0])>.004])
-e=np.abs(vo[:,0]);k=I(.05);e=conv(e,np.ones(k)/k);k=I(.4);h=np.hanning(k);d=np.clip(conv((e>.012).astype(float),h/h.sum())*1.4,0,1);mu*=(db(-3)*(1-d)+db(-13)*d)[:,None]
+e=np.abs(vo[:,0]);k=I(.05);e=conv(e,np.ones(k)/k);k=I(1.1);h=np.hanning(k);d=np.clip(conv((e>.012).astype(float),h/h.sum())*1.4,0,1);mu*=(db(-8.5)*(1-d)+db(-13.5)*d)[:,None]
 # effects that came with the generated clips
-fx=np.zeros((n,2));c1=load('clips/c1.mp4');c2=load('clips/c2.mp4');put(fx,fade(c1,.05,.4),0,-5);put(fx,fade(c2[:I(10.5)],.2,.2),15.08,2);put(fx,fade(c2[I(12.2):],.1,.4),25.48,-1)
+fx=np.zeros((n,2));c1=load('clips/c1.mp4');c2=load('clips/c2.mp4');put(fx,fade(c1,.05,.4),0,-11);put(fx,fade(c2[:I(10.5)],.2,.2),15.08,-2);put(fx,fade(c2[I(12.2):],.1,.4),25.48,-8)
 fx*=(1-d+d*db(-5))[:,None]
 S={k:load(f'audio/{k}.mp3') for k in('boom','whoosh','clink','cuff','heart','shimmer','beep')}
 for k in S:S[k]*=V/pk(S[k])
 b=S['boom'];bh=np.argmax([rms(b[i:i+I(.05)]) for i in range(0,len(b)-I(.05),I(.01))])*.01;w=S['whoosh'];wh=np.argmax([rms(w[i:i+I(.05)]) for i in range(0,len(w)-I(.05),I(.01))])*.01
 put(fx,fade(S['heart'][:I(3.4)],.01,.5),0,-3);put(fx,fade(S['heart'][:I(5.2)],.3,1.2),15.4,-9);put(fx,fade(S['heart'][:I(4)],.3,1.),20.6,-10)
-put(fx,b,3.0-bh,-4);put(fx,b,27.7-bh,-8);put(fx,b,52.8-bh,-9)
-for t,g in((15.08,-9),(18.1,-13),(21.1,-13),(24.2,-14),(30.05,-9),(32.0,-13),(34.5,-10),(37.1,-10),(39.7,-10),(45.4,-10),(47.6,-11),(50.2,-10)):put(fx,fade(w,.02,.4),t-wh,g)
-put(fx,fade(S['cuff'][:I(2.6)],.1,.4),18.1,-15);put(fx,S['beep'],18.6,-9);put(fx,S['beep'],21.65,-9);put(fx,fade(S['cuff'][:I(2.4)],.1,.4),34.6,-17)
-for t in(30.2,39.9,45.4,53.0):put(fx,S['shimmer'],t,-13)
-for t in(37.9,53.0,55.0,55.3,55.75):put(fx,S['clink'],t,-12)
+put(fx,b,3.0-bh,-13);put(fx,b,27.7-bh,-20);put(fx,b,52.8-bh,-20)
+for t,g in((15.08,-9),(18.1,-13),(21.1,-13),(24.2,-14),(30.05,-9),(32.0,-13),(34.5,-10),(37.1,-10),(39.7,-10),(45.4,-10),(47.6,-11),(50.2,-10)):put(fx,fade(w,.02,.4),t-wh,g-11)
+put(fx,fade(S['cuff'][:I(2.6)],.1,.4),18.1,-15);put(fx,S['beep'],18.6,-14);put(fx,S['beep'],21.65,-14);put(fx,fade(S['cuff'][:I(2.4)],.1,.4),34.6,-17)
+for t in(30.2,39.9,45.4,53.0):put(fx,S['shimmer'],t,-20)
+for t in(37.9,53.0,55.0,55.3,55.75):put(fx,S['clink'],t,-19)
 end=np.clip((D-np.arange(n)/sr)/1.2,0,1)[:,None];o=(vo+mu+fx)*end;o=np.tanh(o*1.1)/1.1
 z=wave.open('out/mix.wav','wb');z.setnchannels(2);z.setsampwidth(2);z.setframerate(sr);z.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
 L=lambda x:20*np.log10(x);g=lambda x,m_:L(rms(x[m_]));on=e>.02;print('under voice dB: voice %.1f music %.1f effects %.1f'%(g(vo,on),g(mu,on),g(fx,on)))
-for t0,*_ in[(t,) for t in(3,15.08,27.7,30.05,34.5,37.1,39.7,45.4,47.6,50.2,52.8)]:print('transition %.1f  effects peak %.1f  (voice peak %.1f)'%(t0,L(pk(fx[I(t0-.3):I(t0+.4)])),L(V)))
+for t0,*_ in[(t,) for t in(3,15.08,27.7,30.05,34.5,37.1,39.7,45.4,47.6,50.2,52.8)]:print('transition %.1f  effects %.1f  music %.1f  voice %.1f'%(t0,L(pk(fx[I(t0-.3):I(t0+.4)])),L(pk(mu[I(t0-.3):I(t0+.4)])),L(V)))
