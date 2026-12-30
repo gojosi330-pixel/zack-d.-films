@@ -69,7 +69,7 @@ const end=shot({t0:0,seed:91,bg:{photo:'front',tint:0x0a2a8c},dust:60,push:9,bui
  const d2=add(S.P,panel(940,215,84,{ta:.2,tint:0x0b2f9a,ref:100})),ad=fit('النجف الأشرف – حي النداء',840,{size:64}),ad2=fit('بداية شارع المجمعات  •  24 ساعة',840,{size:54,weight:700,color:'#ffe08a'});ad.position.set(0,44,30);ad2.position.set(0,-46,30);d2.add(ad,ad2);ord(ad,6);ord(ad2,6);
  return(t,d)=>{Object.assign(S.bg,{z:1.12-d*.008,l:3.8,d:.55,db:.3});const s=spring(t,-.05,1.1,4.4);L.position.set(0,560,60);L.scale.setScalar(Math.max(.01,s*(1+.02*Math.sin(t*2.4))));L.rotation.set(.05*Math.sin(t),(1-s)*2.4+.34*Math.sin(t*.9),0);L.drop.rotation.y=t;
   n.anim(t,[.2,.85,1.15]);e.m.a.value=eo(prog(t,1.5,.5));a.anim(t,[2.35,3.0,3.65]);b.m.a.value=eo(prog(t,4.2,.5));b2.m.a.value=eo(prog(t,4.4,.5));
-  enter(c,t,3.2,{y:-430,dy:-700});c.m.sw.value=-1.1+2.4*prog(t,4.9,1.1);enter(d2,t,3.5,{y:-655,dy:-600});d2.m.sw.value=-1.1+2.4*prog(t,5.3,1.1)}}});
+  enter(c,t,3.2,{y:-430,dy:-700});c.m.sw.value=-1.1+2.4*prog(t,4.9,1.1);enter(d2,t,3.5,{y:-655,dy:-140});d2.visible=t>3.5;d2.m.sw.value=-1.1+2.4*prog(t,5.3,1.1)}}});
 const o=document.getElementById('o'),x=o.getContext('2d'),R=s=>new Path2D(s),PD=R(LOGO.d),PH=R(LOGO.h),PP=R(LOGO.p),CAP=await(await fetch('case-captions.json')).json();
 {const F_=ft;var box=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)}}
 function badge(t){x.save();x.translate(540,186);const k=back(clamp(t/.5));x.globalAlpha*=clamp(t/.25);x.scale(k,k);
