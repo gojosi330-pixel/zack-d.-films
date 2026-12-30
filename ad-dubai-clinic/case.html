@@ -82,5 +82,5 @@ function cap(c,t){const a=clamp((t-c.a+.06)/.18)*clamp((c.out-t)/.16);if(a<=0)re
  x.save();x.globalAlpha=a;x.translate(540,1655);x.scale(f,f);x.shadowColor='rgba(8,30,100,.28)';x.shadowBlur=30;x.shadowOffsetY=10;box(-W/2-60,-88,W+120,160,80);x.fillStyle='rgba(10,31,102,.94)';x.fill();x.shadowColor='transparent';let X=W/2;x.textAlign='center';x.direction='rtl';
  c.w.forEach(([w,s],i)=>{const cx=X-m[i]/2;X-=m[i]+sp;const p=clamp((t-s+.06)/.22);x.save();x.translate(cx,26+14*(1-p));x.globalAlpha=a*(.28+.72*p);x.fillStyle=c.hi.includes(i)?'#ffd24a':'#fff';x.fillText(w,0,0);x.restore()});x.restore()}
 const C3=document.getElementById('c');window.grab=t=>{const k=eio(prog(t,END,.6));if(k<1){st.scene(story,t,0);st.out(t,-1,1,0,0);x.drawImage(C3,0,0)}if(k>0){st.scene(end,t-END-.35,0);st.out(t,-1,1,0,0);x.globalAlpha=k;x.drawImage(C3,0,0);x.globalAlpha=1}
- const v=clamp((END+.25-t)/.35);if(v>0){x.save();x.globalAlpha=v;badge(t);x.restore();x.save();x.globalAlpha=.75*v*clamp(t/.6);tx(x,'سيناريو توضيحي',540,1815,34,NAVY,'center',700);x.restore()}for(const c of CAP)cap(c,t);return o.toDataURL('image/jpeg',.95)};window.ready=1;
+ const v=clamp((END+.25-t)/.35);if(v>0){x.save();x.globalAlpha=v;badge(t);x.restore();}for(const c of CAP)cap(c,t);return o.toDataURL('image/jpeg',.95)};window.ready=1;
 </script>
