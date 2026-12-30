@@ -110,4 +110,4 @@ sc(62.92,{bg:{photo:'front',tint:0x0a2a8c},dust:60,push:9,build(S){const L=logo3
  return(t,d)=>{Object.assign(S.bg,{z:1.12-d*.008,l:3.8,d:.55,db:.3});const s=spring(t,62.85,1.1,4.4);L.position.set(0,545,60);L.scale.setScalar(s);L.rotation.set(.05*Math.sin(t),(1-s)*2.4+.34*Math.sin((t-63)*.9),0);L.drop.rotation.y=t;n.anim(t,[63.08,63.55,63.95]);e.m.a.value=eo(prog(t,64.4,.6));a.anim(t,[65.0,65.7]);b.anim(t,[66.6,67.4]);enter(c,t,64.6,{y:-430,dy:-700});c.m.sw.value=-1.1+2.4*prog(t,68.3,1.1);enter(d2,t,64.85,{y:-685,dy:-600});d2.m.sw.value=-1.1+2.4*prog(t,68.6,1.1)}}});
 const e=list.at(-1),u=e.s.update;e.t+=LATE;e.s.update=t=>u(t-LATE);
 return list}
-export{logo3d,logo2d,enter,shot,ord,add,GOLD};
+export{logo3d,logo2d,enter,shot,ord,add,GOLD,I,gB,gW,gR,gG,HEART};
