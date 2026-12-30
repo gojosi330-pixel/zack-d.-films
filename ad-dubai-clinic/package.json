@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@fontsource/cairo": "^6.0.0",
+    "@fontsource/lalezar": "^6.0.2",
     "three": "^0.188.0"
   }
 }
