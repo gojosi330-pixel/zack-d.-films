@@ -35,4 +35,4 @@ let io;async function draw(){const box=$('#pages'),d=cur;if(!box||!d)return;io?.
  io=new IntersectionObserver(E=>E.forEach(async({isIntersecting:on,target:c})=>{if(!on){c.width=c.height=1;c.dataset.on='';return}if(c.dataset.on)return;c.dataset.on=1;try{const p=await d.getPage(+c.dataset.p),v=p.getViewport({scale:1}),v2=p.getViewport({scale:Math.min(w*Math.min(devicePixelRatio,2),2400)/v.width});c.style.height=w*v.height/v.width+'px';const x=document.createElement('canvas');x.width=v2.width;x.height=v2.height;await p.render({canvasContext:x.getContext('2d'),viewport:v2}).promise;if(c.dataset.on){c.width=x.width;c.height=x.height;c.getContext('2d').drawImage(x,0,0)}}catch{c.dataset.on=''}}),{rootMargin:'600px'});box.querySelectorAll('canvas').forEach(c=>io.observe(c))}
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#pdf')){vg++;io?.disconnect();cur?.destroy();cur=null}});
 // all scripts are in: first drawing
-window.pdfOn=1;render();count();refresh();
+window.pdfOn=1;render();count();refresh();window.Native?.ok?.();

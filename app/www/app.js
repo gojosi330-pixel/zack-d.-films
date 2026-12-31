@@ -101,7 +101,7 @@ if(locked())return LOCK;return`<h1>إدارة التطبيق</h1><button class="
 <details data-d="services"><summary><span>الخدمات (${C.services.length})</span>${ic('left')}</summary><div>${C.services.map((s,i)=>`<fieldset>${fl(`services.${i}.name`,'اسم الخدمة',s.name)}${fl(`services.${i}.about`,'الشرح',s.about,'area')}${fl(`services.${i}.before`,'قبل ما تجي',s.before,'area')}<div class="lab">الأيقونة</div><div class="icons">${ICONS.map((n,k)=>`<button data-icon="${i}.${n}" aria-pressed="${n===s.icon}" aria-label="أيقونة ${k+1}">${ic(n)}</button>`).join('')}</div>${tools('services',i)}</fieldset>`).join('')}<button class="btn" data-add="services">ضيف خدمة</button></div></details>
 ${admDocs()}
 <details data-d="nursing"><summary><span>الخدمات التمريضية (${C.nursing.length})</span>${ic('left')}</summary><div><label for="nursing">كل خدمة بسطر</label><textarea id="nursing" data-set="nursing" rows="12">${esc(C.nursing.join('\n'))}</textarea></div></details>
-<button class="more" data-out>اطلع من الإدارة</button><p class="note">لا تنشر صورة مراجع بدون موافقته. كلشي تنشره يشوفه الكل.</p>`};
+<button class="more" data-out>اطلع من الإدارة</button><p class="note">لا تنشر صورة مراجع بدون موافقته. كلشي تنشره يشوفه الكل.</p><p class="note">نسخة التطبيق ${window.WEBV||''}</p>`};
 const opened=()=>[...document.querySelectorAll('details[data-d][open]')].map(x=>x.dataset.d),again=()=>{const o=opened(),y=scrollY;render(1);o.forEach(d=>{const x=$(`[data-d=${d}]`);if(x)x.open=true});scrollTo(0,y)};
 const at=(c,p)=>{const k=p.split('.'),l=k.pop();return[k.reduce((o,x)=>o[x],c),l]};
 const bar=()=>document.querySelectorAll('[data-pub],[data-undo]').forEach(b=>b.disabled=!dirty());
@@ -122,4 +122,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.rm){if(!d.sure){d.sure=1;return toast('اضغط مرة ثانية حتى تنمسح')}mv(d.rm,(l,i)=>l.splice(i,1))}
  else if(d.up)mv(d.up,(l,i)=>l.splice(i-1,0,l.splice(i,1)[0]));else if(d.icon)mv('services.'+d.icon.split('.')[0],(l,i)=>l[i].icon=d.icon.split('.')[1]);
  else if(d.nopic){const c=ed(),[o,l]=at(c,d.nopic);o[l]='';put(c);again()}});
-addEventListener('hashchange',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+// a new version was downloaded: switch on the home page, where nothing is being typed; elsewhere it waits
+let fresh=false;const swap=()=>{if(fresh&&['','home'].includes(location.hash.slice(1))){fresh=false;window.Native?.restart?.()}};window.appUpdated=()=>{fresh=true;swap()};
+addEventListener('hashchange',()=>{render();swap()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

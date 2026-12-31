@@ -8,3 +8,4 @@
 - `sh build.sh` builds the signed APK. The signing key and the clinic photo `www/clinic.jpg` are not in the repository.
 
 - Public PDFs are stored in `files/`; PDFs of clients stay in the phone. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).
+- Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.

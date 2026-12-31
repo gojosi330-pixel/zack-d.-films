@@ -21,3 +21,5 @@ ad-dubai-clinic/img/
 # Clinic photo and generated copy of app/content.json
 app/www/clinic.jpg
 app/www/content.js
+!app/updates/*.zip
+app/www/version.txt

@@ -1,13 +1,19 @@
 package iq.dubainursing.clinic;
-import android.app.Activity;import android.app.KeyguardManager;import java.io.OutputStream;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
+import android.app.Activity;import android.app.KeyguardManager;import java.io.*;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
 /** Shows the app pages packed inside the APK. Calls, messages and maps open in the phone's own apps. */
 public class MainActivity extends Activity {
-  private static final String HOME = "file:///android_asset/www/index.html";
+  private static final String INSIDE = "file:///android_asset/www/index.html", REPO = "https://raw.githubusercontent.com/gojosi330-pixel/zack-d.-films/";
+  private static final String[] SOURCES = {REPO + "HEAD/app/", REPO + "claude/practical-goodall-wh5wih/app/"};
+  /** Raise only when Java code changes in a way the pages depend on. */
+  private static final int SHELL = 1;
+  private Updater updater; private String home = INSIDE; private long checked;
   private WebView web;
   private ValueCallback<Uri[]> picked;
   private String saving;
   /** Used only by the owner's pages: phone lock before client files, and saving a backup file. */
   private class Native {
+    @JavascriptInterface public void ok() { new Thread() { public void run() { updater.ok(); } }.start(); }
+    @JavascriptInterface public void restart() { runOnUiThread(new Runnable() { public void run() { open(); } }); }
     @SuppressWarnings("deprecation") @JavascriptInterface public void unlock() {
       runOnUiThread(new Runnable() { public void run() {
         Intent i = ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).createConfirmDeviceCredentialIntent(null, null);
@@ -23,18 +29,33 @@ public class MainActivity extends Activity {
       } });
     }
   }
+  private void open() { int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl(home); web.clearHistory(); }
+  private void assets(String from, File to) throws IOException {
+    String[] l = getAssets().list(from);
+    if (l != null && l.length > 0) { to.mkdirs(); for (String n : l) assets(from + "/" + n, new File(to, n)); return; }
+    OutputStream o = new FileOutputStream(to); try { o.write(Updater.read(getAssets().open(from), 20 << 20)); } finally { o.close(); }
+  }
+  private void update() {
+    if (System.currentTimeMillis() - checked < 60000) return;
+    checked = System.currentTimeMillis();
+    new Thread() { public void run() {
+      final boolean fresh = updater.check(SOURCES, new Updater.Base() { public void copyTo(File d) throws IOException { assets("www", d); } });
+      if (fresh) runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("window.appUpdated&&appUpdated()", null); } });
+    } }.start();
+  }
+  @Override protected void onResume() { super.onResume(); update(); }
   private void say(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setTextZoom(100);
-    s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
+    s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
     web.addJavascriptInterface(new Native(), "Native");
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.setWebViewClient(new WebViewClient() {
       @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
-        if (url.startsWith(HOME)) return false;
+        if (url.startsWith(home)) return false;
         Uri u = Uri.parse(url);
         try { startActivity(new Intent("tel".equals(u.getScheme()) ? Intent.ACTION_DIAL : "sms".equals(u.getScheme()) ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, u)); }
         catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "ماكو تطبيق يفتح هذا بموبايلك", Toast.LENGTH_LONG).show(); }
@@ -51,7 +72,9 @@ public class MainActivity extends Activity {
       }
     });
     setContentView(web);
-    if (b == null || web.restoreState(b) == null) web.loadUrl(HOME);
+    int inside = 0; try { inside = Integer.parseInt(new String(Updater.read(getAssets().open("www/version.txt"), 64), "UTF-8").trim()); } catch (Exception e) { /* pages without a number */ }
+    updater = new Updater(new File(getFilesDir(), "pages"), inside, SHELL);
+    open();
   }
   private static boolean accepts(WebChromeClient.FileChooserParams p, String k) { for (String t : p.getAcceptTypes()) if (t.contains(k)) return true; return false; }
   @Override protected void onActivityResult(int q, int r, Intent d) {
@@ -66,7 +89,6 @@ public class MainActivity extends Activity {
       saving = null;
     }
   }
-  @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }
