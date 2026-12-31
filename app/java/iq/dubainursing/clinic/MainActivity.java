@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
         if (picked != null) picked.onReceiveValue(null);
         picked = cb;
-        try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(json(p) ? "*/*" : "image/*"), 1); }
+        try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(accepts(p, "json") ? "*/*" : accepts(p, "pdf") ? "application/pdf" : "image/*"), 1); }
         catch (ActivityNotFoundException e) { picked = null; return false; }
         return true;
       }
@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     setContentView(web);
     if (b == null || web.restoreState(b) == null) web.loadUrl(HOME);
   }
-  private static boolean json(WebChromeClient.FileChooserParams p) { for (String t : p.getAcceptTypes()) if (t.contains("json")) return true; return false; }
+  private static boolean accepts(WebChromeClient.FileChooserParams p, String k) { for (String t : p.getAcceptTypes()) if (t.contains(k)) return true; return false; }
   @Override protected void onActivityResult(int q, int r, Intent d) {
     super.onActivityResult(q, r, d);
     if (q == 1 && picked != null) { picked.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); picked = null; }

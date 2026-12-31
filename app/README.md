@@ -6,3 +6,5 @@
 - Chat (`www/chat.js`) runs on the clinic's own Firebase project; `firebase-rules.json` lets a customer read only their own chat and the owner's email read all. It is off until `chatKey` and `chatDb` are published.
 - Client files stay on the owner's phone behind the phone lock and are never published.
 - `sh build.sh` builds the signed APK. The signing key and the clinic photo `www/clinic.jpg` are not in the repository.
+
+- Public PDFs are stored in `files/`; PDFs of clients stay in the phone. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).

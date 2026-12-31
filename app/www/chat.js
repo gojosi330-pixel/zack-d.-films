@@ -46,4 +46,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if('login'in d){b.disabled=true;try{const j=await post(`${EP.id}/v1/accounts:signInWithPassword?key=${C.chatKey}`,{email:$('#l-m').value.trim(),password:$('#l-p').value,returnSecureToken:true});save('aauth',{u:j.localId,r:j.refreshToken});sess.aauth=null;render()}catch(x){b.disabled=false;err(x.code===400?'الإيميل أو كلمة السر غلط.':'ماكو إنترنت، جرب بعد شوية.')}}
  else if(d.tofile){const c=inbox?.[d.tofile];if(!c?.name||!okTel(tel0(c.tel)))return toast('ماكو اسم أو رقم بهاي المحادثة');const r=mergeC({name:S(c.name,60),tel:tel0(c.tel)},'');if(r){go('clients/'+r[0]);toast(r[1]?'انضاف ملف جديد':'ملفه موجود')}}
  else if(d.delroom){if(!d.sure){d.sure=1;return toast('اضغط مرة ثانية حتى تنمسح المحادثة من الطرفين')}try{await rq('DELETE','chats/'+d.delroom);await rq('DELETE','index/'+d.delroom);delete inbox?.[d.delroom];go('chat');toast('انمسحت المحادثة')}catch{toast('ما انمسحت، جرب بعد شوية')}}});
-window.chatOn=1;render();count();
+window.chatOn=1;
