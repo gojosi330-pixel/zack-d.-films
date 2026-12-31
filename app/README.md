@@ -24,3 +24,4 @@
 https://dubai-nursing-clinic.github.io/download (the address to give out) and /app/ come from `web/app/`. After building a new APK, copy it to `web/app/Dubai-Nursing-Clinic.apk` and run `python3 web/build.py`.
 Installed apps older than that APK offer it: `publish.sh` writes its versionCode to `update.json` as `apk`. Publish the site first, then push the branch. From 1.4 on the app downloads and installs it itself (`Installer.java`).
 From 1.7 on the app looks for new pages at https://dubai-nursing-clinic.github.io/app/update.json first (live within a minute of `site.sh`), then in the repository (up to 5 minutes behind).
+- A photo or PDF added on the new-client page is read on the phone (`www/scan.js`, tesseract.js 7 with Arabic and English) and fills the form. The reader's files are only in the site repository, in `ocr/`; `site.sh` leaves them alone.
