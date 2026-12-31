@@ -1,12 +1,12 @@
 window.CONTENT={
- "rev": 1,
+ "rev": 2,
  "phone": "07826620560",
  "whatsapp": "9647826620560",
  "slogan": "صحتك تستاهل الاهتمام",
  "hours": "مفتوحين 24 ساعة، كل يوم",
  "area": "النجف الأشرف، حي النداء",
  "street": "بداية شارع المجمعات",
- "map": "",
+ "map": "https://maps.app.goo.gl/rsGLkywMwNsgx9tw9",
  "photo": "",
  "offers": [],
  "services": [
@@ -113,4 +113,4 @@ window.CONTENT={
     }
   }
 }
-;window.WEBV=5;
+;window.WEBV=6;

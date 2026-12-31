@@ -21,7 +21,7 @@ const go=h=>{location.hash=h};
 const V={
 home:()=>`<section class="hero"><img src="logo.svg" alt="شعار عيادة دبي التمريضية"><h1>عيادة دبي التمريضية</h1><div class="en" dir="ltr">DUBAI NURSING CLINIC</div><p class="gold">${esc(C.slogan)}</p>
 <div class="btns"><button class="btn" data-go="book">${ic('cal')}احجز موعد</button><a class="btn out" href="tel:${C.phone}">${ic('phone')}اتصل بينا</a></div></section>
-<div class="open">${ic('clock')}<b>${esc(C.hours)}</b></div>
+<div class="open">${ic('clock')}<b>${esc(C.hours)}</b><a href="${esc(mapUrl())}">${ic('pin')}موقعنا</a></div>
 ${C.offers.length?`<h2>العروض والإعلانات</h2>${C.offers.map(o=>`<div class="offer">${o.img?`<img src="${o.img}" alt="">`:''}<div><b>${esc(o.title)}</b>${o.text?`<p>${esc(o.text)}</p>`:''}</div></div>`).join('')}`:''}
 <h2>خدماتنا</h2><div class="tiles">${C.services.map((s,i)=>`<button class="tile" data-go="services/${i}">${ic(s.icon)}<span>${esc(s.name)}</span></button>`).join('')}</div><button class="more" data-go="services">كل الخدمات التمريضية${ic('left')}</button>
 ${window.pdfOn?pubDocs():''}
