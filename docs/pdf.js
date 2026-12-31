@@ -8,10 +8,11 @@ const fget=k=>fx('readonly',s=>s.get(k)),fput=(k,v)=>fx('readwrite',s=>s.put(v,k
 const bin64=b=>{let o='';for(let i=0;i<b.length;i+=8190)o+=btoa(String.fromCharCode(...b.subarray(i,i+8190)));return o},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const nid=()=>Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(b=>(b%36).toString(36)).join('');
 const isPdf=b=>String.fromCharCode(...b.subarray(0,1024)).includes('%PDF-'),mb=n=>n<1e6?`${Math.max(1,Math.round(n/1e3))} KB`:`${(n/1e6).toFixed(1)} MB`;
-async function readPdf(file,max){if(file.size>max){toast(`الملف چبير، الحد ${max/1e6} ميگا`);return null}const b=new Uint8Array(await file.arrayBuffer());if(!isPdf(b)){toast('هذا مو ملف PDF');return null}return b}
+/* older Android browsers have no file.arrayBuffer() */const fbuf=f=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(new Uint8Array(r.result));r.onerror=()=>n(r.error);r.readAsArrayBuffer(f)});
+async function readPdf(file,max){if(file.size>max){toast(`الملف چبير، الحد ${max/1e6} ميگا`);return null}const b=await fbuf(file);if(!isPdf(b)){toast('هذا مو ملف PDF');return null}return b}
 // photos are made smaller and kept as JPEG next to the PDFs
 const isImg=b=>b[0]===255&&b[1]===216&&b[2]===255;
-async function readDoc(file){if(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|heic)$/i.test(file.name)){const b=await readPdf(file,CMAX);return b&&{n:title(file),b}}
+async function readDoc(file){/* Android often gives neither a type nor an ending, so the content decides */if(isPdf(await fbuf(file.slice(0,1024)))){const b=await readPdf(file,CMAX);return b&&{n:title(file),b}}
  const u=URL.createObjectURL(file);try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});const k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return{n:'صورة',b:un64(c.toDataURL('image/jpeg',.82).split(',')[1]),img:1}}catch{toast('ما گدرنا نفتح هاي الصورة، جرب غيرها');return null}finally{URL.revokeObjectURL(u)}}
 // two buttons: the Android app opens the gallery or the files by what a button accepts
 const UPS=(a,many)=>`<div class="btns" style="margin-top:12px">${[['image/*','ارفع صورة','pic'],['application/pdf','ارفع PDF','doc']].map(([t,l,i])=>`<label class="btn out file">${ic(i)}${l}<input type="file" accept="${t}" ${many?'multiple':''} ${a}></label>`).join('')}</div>`;
