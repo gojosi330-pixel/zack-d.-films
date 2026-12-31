@@ -10,7 +10,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)wgone=Date.
 // signing out locks again for whoever signs in next
 document.addEventListener('click',e=>{if(e.target.closest('[data-out],[data-cout]'))setTimeout(()=>{if(!desk())wun=false})});
 {const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches,h=V.home;
-V.home=()=>{const x=h();return !ios||app||load('nohint',0)?x:x.replace('</section>','</section><div class="alert hint"><b>خلي التطبيق على شاشتك</b><ol class="steps"><li>افتح هاي الصفحة بـ Safari، واضغط زر المشاركة (مربع بيه سهم لفوگ).</li><li>اختار «إضافة إلى الشاشة الرئيسية» وبعدها «إضافة».</li></ol><button class="btn out" data-nohint>تمام، اخفيها</button></div>')};
+V.home=()=>{const x=h();return !ios||app||load('nohint',0)?x:x.replace('</section>','</section><div class="alert hint"><b>خلي التطبيق على شاشتك</b><video class="how" controls playsinline muted preload="none" poster="iphone.jpg" src="iphone.mp4"></video><ol class="steps"><li>افتح هاي الصفحة بـ Safari، واضغط زر المشاركة (مربع بيه سهم لفوگ). إذا ما لگيته، اضغط <b dir="ltr">•••</b> وبعدها «مشاركة».</li><li>انزل واختار «إضافة إلى الشاشة الرئيسية» وبعدها «إضافة».</li></ol><button class="btn out" data-nohint>تمام، اخفيها</button></div>')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-nohint]')){save('nohint',1);render(1)}})}
 render(1);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
