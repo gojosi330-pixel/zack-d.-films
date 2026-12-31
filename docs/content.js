@@ -255,7 +255,23 @@ window.CONTENT={
      ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 3000000"
     }
    }
+  },
+  "mine": {
+   "$u": {
+    ".read": "auth != null && auth.uid === $u",
+    ".write": "auth != null && auth.uid === $u",
+    ".validate": "newData.hasChildren(['d', 't'])",
+    "d": {
+     ".validate": "newData.isString() && newData.val().length <= 150000"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
   }
  }
 }
-;window.WEBV=56;window.WEBN="1.1.9";
+;window.WEBV=57;window.WEBN="1.1.10";
