@@ -111,9 +111,27 @@ window.CONTENT={
       "t": {
        ".validate": "newData.val() === now"
       },
+      "p": {
+       ".validate": "newData.val() === true && root.child('chats').child($u).child('img').child($m).exists()"
+      },
+      "q": {
+       "$i": {
+        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && $i.matches(/^[0-5]$/) && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())"
+       }
+      },
+      "v": {
+       ".write": "auth != null && auth.uid === $u && newData.exists() && data.parent().child('q').exists()",
+       ".validate": "newData.isNumber() && auth.uid === $u && newData.parent().child('q').child('' + newData.val()).exists()"
+      },
       "$other": {
        ".validate": false
       }
+     }
+    },
+    "img": {
+     "$m": {
+      ".write": "auth != null && newData.exists() && (auth.uid === $u || (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())) && !root.child('chats').child($u).child('msgs').child($m).exists()",
+      ".validate": "newData.isString() && newData.val().length <= 400000 && newData.val().beginsWith('data:image/jpeg;base64,')"
      }
     },
     "$other": {
@@ -153,6 +171,9 @@ window.CONTENT={
     "acc": {
      ".validate": "newData.val() === true && newData.parent().child('tel').val() + '@dubai-clinic-e7488.firebaseapp.com' === auth.token.email"
     },
+    "push": {
+     ".validate": "newData.isString() && newData.val().length <= 400"
+    },
     "$other": {
      ".validate": false
     }
@@ -160,4 +181,4 @@ window.CONTENT={
   }
  }
 }
-;window.WEBV=27;
+;window.WEBV=28;
