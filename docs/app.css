@@ -75,3 +75,4 @@ nav button{position:relative}nav .new:before,.dot{content:"";width:11px;height:1
 .sheet .pf{text-align:start}.sheet .pf textarea{height:auto}#poll>div{max-height:100%;overflow:auto}#poll img{display:none}
 .how{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:9/16;margin:12px auto;border-radius:18px;border:1px solid var(--line,#d5e3f7);background:#e3eefc}
 .chk{border-color:var(--gold,#e0a526)!important;background:#fff6dc!important}
+.cards>div{max-width:460px;max-height:100%;overflow:auto;padding:20px 16px}.cards h1{margin:0 0 12px}.cdp{background:var(--pale);border-radius:14px;padding:10px;margin-bottom:12px;max-height:52vh;overflow:auto}.sheet .cdp img{display:block;width:100%;height:auto;margin:0;border-radius:6px;box-shadow:0 1px 6px rgba(10,42,120,.18)}.sheet .cdp img+img{margin-top:10px}.cards .ck{text-align:start}

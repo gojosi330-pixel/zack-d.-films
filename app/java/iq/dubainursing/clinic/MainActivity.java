@@ -9,7 +9,7 @@ public class MainActivity extends Activity {
   private Updater updater; private String home = INSIDE; private long checked;
   private WebView web;
   private ValueCallback<Uri[]> picked;
-  private String saving;
+  private String saving; private byte[] savingPdf;
   /** Used only by the owner's pages: phone lock before client files, and saving a backup file. */
   private class Native {
     /** The pages are signed in to the chat: watch for new messages. ask = the person tapped "turn on". */
@@ -41,6 +41,18 @@ public class MainActivity extends Activity {
         Intent i = ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).createConfirmDeviceCredentialIntent(null, null);
         if (i == null) { say("سوي قفل لموبايلك بالأول (رمز أو بصمة)، وبعدها ارجع هنا"); return; }
         startActivityForResult(i, 2);
+      } });
+    }
+    /** A PDF the pages made: hand it to another app, or save it where the user wants. */
+    @JavascriptInterface public void pdf(final String name, final String b64, final boolean share) {
+      final byte[] b; final Uri u; try { b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT); u = share ? Shared.put(MainActivity.this, name, b) : null; } catch (Exception e) { runOnUiThread(new Runnable() { public void run() { say("ما تجهز الملف، جرب مرة ثانية"); } }); return; }
+      runOnUiThread(new Runnable() { public void run() {
+        try {
+          if (share) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(android.content.ClipData.newRawUri("", u));
+            startActivity(Intent.createChooser(i, "دز الملف").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+          } else { savingPdf = b; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(Intent.EXTRA_TITLE, name), 5); }
+        } catch (ActivityNotFoundException e) { say("ماكو تطبيق يستلم الملف بموبايلك"); }
       } });
     }
     @JavascriptInterface public void save(final String name, final String text) {
@@ -154,6 +166,13 @@ public class MainActivity extends Activity {
     super.onActivityResult(q, r, d);
     if (q == 1 && picked != null) { picked.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); picked = null; }
     if (q == 2 && r == RESULT_OK) web.evaluateJavascript("unlocked()", null);
+    if (q == 5) {
+      if (r == RESULT_OK && d != null && savingPdf != null) {
+        try { OutputStream o = getContentResolver().openOutputStream(d.getData()); try { o.write(savingPdf); } finally { o.close(); } say("انحفظ الملف"); }
+        catch (Exception e) { say("ما انحفظ الملف، جرب مكان ثاني"); }
+      }
+      savingPdf = null;
+    }
     if (q == 3) {
       if (r == RESULT_OK && d != null && saving != null) {
         try { OutputStream o = getContentResolver().openOutputStream(d.getData()); try { o.write(saving.getBytes("UTF-8")); } finally { o.close(); } say("انحفظت النسخة"); }
