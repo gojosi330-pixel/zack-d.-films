@@ -1,0 +1,17 @@
+"""Builds ../docs, the browser / iPhone version served by GitHub Pages, from www/. Called by publish.sh."""
+import glob, json, os, shutil
+here = os.path.dirname(os.path.abspath(__file__)); www = here + '/../www'; out = here + '/../../docs'
+shutil.rmtree(out, ignore_errors=True); shutil.copytree(www, out)
+for f in ['web.js', 'app.webmanifest', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
+v = open(www + '/version.txt').read().strip(); p = out + '/index.html'; s = open(p, encoding='utf-8').read()
+head = ('<meta name="theme-color" content="#ffffff"><meta name="description" content="عيادة دبي التمريضية، النجف. حجز، خدمات، ومحادثة.">'
+        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عيادة دبي">'
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">'
+        '<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="logo.svg">')
+for a, b in (('<link rel="stylesheet"', head + '<link rel="stylesheet"'), ('<script src="pdf.js"></script>', '<script src="pdf.js"></script><script src="web.js"></script>')):
+    assert s.count(a) == 1, a
+    s = s.replace(a, b)
+open(p, 'w', encoding='utf-8').write(s); open(out + '/.nojekyll', 'w').close()
+files = ['./'] + sorted(os.path.relpath(f, out) for f in glob.glob(out + '/**/*', recursive=True) if os.path.isfile(f) and not f.endswith(('LICENSE', 'index.html')))
+open(out + '/sw.js', 'w').write(open(here + '/sw.js').read().replace('__V__', v).replace('__FILES__', json.dumps(files)))
+print('docs: version', v, len(files), 'files')

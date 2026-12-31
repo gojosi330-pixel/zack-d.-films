@@ -58,3 +58,4 @@ details[data-d]>div{padding:0 0 18px}fieldset{border:1px solid var(--line);borde
 nav button{position:relative}nav .new:before,.dot{content:"";width:11px;height:11px;border-radius:50%;background:#e0a526;flex:none}nav .new:before{position:absolute;top:4px;margin-inline-start:26px;border:2px solid #fff;box-sizing:content-box}
 .doc{flex:1;display:flex!important;width:auto!important;height:auto!important;min-height:56px;align-items:center;gap:12px;color:var(--blue)!important;text-align:start}.doc span{line-height:1.45}.doc b{display:block;overflow-wrap:anywhere;font-size:16px}.up{color:#fff!important}
 #pages{overflow-x:auto;margin:14px -18px 0;padding:0 0 14px}#pages canvas{display:block;margin-bottom:10px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.hint{margin:16px 0 0}.hint .steps{margin:6px 0 12px}

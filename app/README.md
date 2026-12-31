@@ -9,3 +9,4 @@
 
 - Public PDFs are stored in `files/`; PDFs of clients stay in the phone. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).
 - Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.
+- iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). It is for customers only; the owner's panel stays in the Android app.

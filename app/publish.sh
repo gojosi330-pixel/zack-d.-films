@@ -5,3 +5,4 @@ set -e; cd "$(dirname "$0")"; V=$(($(cat version) + 1)); echo $V > version; for 
 { printf 'window.CONTENT='; cat content.json; printf ';window.RULES='; cat firebase-rules.json; printf ';window.WEBV=%s;' $V; } > www/content.js; echo $V > www/version.txt
 rm -rf updates; mkdir updates; (cd www; python3 -m zipfile -c ../updates/$V.zip index.html app.css app.js chat.js pdf.js content.js version.txt logo.svg)
 printf '{"v":%s,"shell":1,"sha256":"%s"}\n' $V "$(sha256sum updates/$V.zip | cut -d' ' -f1)" > update.json; cat update.json
+python3 web/build.py
