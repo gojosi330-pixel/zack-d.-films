@@ -39,8 +39,8 @@ let later=false;window.remindAlerts=()=>{const N=window.Native,x=$('#ask');if(!N
 document.addEventListener('click',e=>{if(e.target.closest('[data-asklater]')){later=true;$('#ask').remove();return}if(!e.target.closest('[data-ask]'))return;$('#ask').dataset.tried=1;window.Native.permit?window.Native.permit():watch(1)});
 window.alertsUI=()=>{remindAlerts();const x=$('#alr');if(!x)return;const N=NT(),s=N?N.alerts():window.Native?'old':'on';x.innerHTML=s==='old'?'<p class="note">الإشعارات تحتاج نسخة أحدث من التطبيق. <button data-look style="color:var(--blue);font-weight:700;padding:10px 0">حدّثه هسه</button></p>':s==='off'?`<button class="btn" data-alerts>${ic('chat')}فعّل إشعارات الرسائل</button>`:s==='battery'&&isAdmin()?`<button class="btn" data-alerts>${ic('chat')}خلي الإشعارات توصل والتطبيق مسدود</button>`:N&&(isAdmin()||s==='on')?'<p class="note">إشعارات الرسائل شغالة ✓</p>':''};
 const status=m=>{const x=$('#cst');if(x)x.textContent=m};
-// pictures and polls need the database rules of version 28; switched on once the owner has published them
-const MORE=window.__MORE??false,CIMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/,pics={};
+// pictures and polls need the database rules of version 30, published by the owner
+const MORE=window.__MORE??true,CIMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/,pics={};
 const opts=q=>(q&&typeof q==='object'?Object.values(q):[]).filter(x=>typeof x==='string').slice(0,6);
 const picBox=(k,src)=>`<button class="pic" data-pick="${esc(k)}" aria-label="افتح الصورة">${src?`<img src="${src}" alt="صورة من المحادثة">`:'<span>دتنفتح الصورة...</span>'}</button>`;
 // pictures are kept apart from the messages and fetched only when they come into view
