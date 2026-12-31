@@ -6,6 +6,8 @@ for f in ['web.js', 'app.webmanifest', *map(os.path.basename, glob.glob(here + '
 # the download page: /app/ with the Android file
 os.makedirs(out + '/app'); shutil.copy(here + '/app/Dubai-Nursing-Clinic.apk', out + '/app/')
 g = open(here + '/app/index.html', encoding='utf-8').read().replace('__SIZE__', '%.1f' % (os.path.getsize(here + '/app/Dubai-Nursing-Clinic.apk') / 1e6)); open(out + '/app/index.html', 'w', encoding='utf-8').write(g)
+# the same page as /download: no redirect on the way, so it also opens where an old service worker is still installed
+open(out + '/download.html', 'w', encoding='utf-8').write(g.replace('href="../"', 'href="./"').replace('../', '').replace('href="Dubai', 'href="app/Dubai').replace('github.io/app/', 'github.io/download'))
 v = open(www + '/version.txt').read().strip(); p = out + '/index.html'; s = open(p, encoding='utf-8').read()
 head = ('<meta name="theme-color" content="#ffffff"><meta name="description" content="عيادة دبي التمريضية، النجف. حجز، خدمات، ومحادثة.">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عيادة دبي">'
@@ -15,6 +17,6 @@ for a, b in (('<link rel="stylesheet"', head + '<link rel="stylesheet"'), ('<scr
     assert s.count(a) == 1, a
     s = s.replace(a, b)
 open(p, 'w', encoding='utf-8').write(s); open(out + '/.nojekyll', 'w').close()
-files = ['./'] + sorted(os.path.relpath(f, out) for f in glob.glob(out + '/**/*', recursive=True) if os.path.isfile(f) and '/app/' not in f[len(out):] and not f.endswith(('LICENSE', 'index.html')))
+files = ['./'] + sorted(os.path.relpath(f, out) for f in glob.glob(out + '/**/*', recursive=True) if os.path.isfile(f) and '/app/' not in f[len(out):] and not f.endswith('download.html') and not f.endswith(('LICENSE', 'index.html')))
 open(out + '/sw.js', 'w').write(open(here + '/sw.js').read().replace('__V__', v).replace('__FILES__', json.dumps(files)))
 print('docs: version', v, len(files), 'files')

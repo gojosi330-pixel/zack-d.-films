@@ -20,4 +20,4 @@
 
 ## Download page
 
-https://dubai-nursing-clinic.github.io/app/ comes from `web/app/`. After building a new APK, copy it to `web/app/Dubai-Nursing-Clinic.apk` and run `python3 web/build.py`.
+https://dubai-nursing-clinic.github.io/download (the address to give out) and /app/ come from `web/app/`. After building a new APK, copy it to `web/app/Dubai-Nursing-Clinic.apk` and run `python3 web/build.py`.
