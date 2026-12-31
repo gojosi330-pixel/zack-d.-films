@@ -10,7 +10,7 @@
 
 - Public PDFs are stored in `files/`; PDFs of clients are kept in the phone and, once the current `firebase-rules.json` is published, in the clinic's database (`files`, `pdfs`), readable by the founder and admins only. App content edited in the app then goes to `content` / `pubdocs` there; the newer of that and `content.json` is shown. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).
 - Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.
-- iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). It is for customers only; the owner's panel stays in the Android app.
+- iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). The panel works there too; it has no phone lock, so it asks for the account's password (`web/web.js`).
 - The address given to customers is https://dubai-nursing-clinic.github.io. After `publish.sh`, `sh web/site.sh` copies `docs/` to that site's own repository.
 
 ## Accounts, admins and notifications (app 1.3)

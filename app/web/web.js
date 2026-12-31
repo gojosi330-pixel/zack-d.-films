@@ -1,6 +1,14 @@
 'use strict';
-// Only in the browser / iPhone version. The owner's panel and client files stay in the Android app: a page has no phone lock.
-V.admin=V.clients=()=>'<h1>الإدارة</h1><p class="lead">إدارة العيادة تنفتح من تطبيق الأندرويد بس.</p>';
+// Only in the browser / iPhone version. A page has no phone lock, so the panel and the client files ask for the account's own password:
+// each time the page is opened, and again after it was left for five minutes. The messages stay open, as before.
+let wun=false,wgone=0,wbusy=0;const WLOCK=()=>`<form id="wlock"><h1>إدارة العيادة</h1><p class="lead">اكتب كلمة سر حسابك، حتى محد غيرك يفتح ملفات الزبائن من هذا الجهاز.</p><input type="text" autocomplete="username" value="${esc(chief()?'':acct())}" hidden><label for="wp">كلمة السر</label><input id="wp" type="password" dir="ltr" maxlength="60" autocomplete="current-password" style="text-align:right"><div class="err" id="err" role="alert"></div><button class="btn">افتح</button></form>`;
+for(const k of['admin','clients','team','push','pdf']){const v=V[k];V[k]=o=>desk()&&!wun&&(k!=='pdf'||(o||'')[0]==='c')?WLOCK():v(o)}
+document.addEventListener('submit',async e=>{if(e.target.id!=='wlock')return;e.preventDefault();e.stopImmediatePropagation();const x=$('#wp').value,b=e.target.querySelector('.btn');if(!x)return err('اكتب كلمة السر.','wp');if(wbusy)return;wbusy=1;b.disabled=true;err('');
+ try{let m=MAIL(acct()),u=load(AK(),{}).u;if(chief())m=JSON.parse(atob((await token()).t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;const j=await post(`${EP.id}/v1/accounts:signInWithPassword?key=${C.chatKey}`,{email:m,password:chief()?x:dig(x),returnSecureToken:true});if(j.localId!==u)throw{code:400,message:''};wun=true;render()}
+ catch(q){const w=$('#wlock .btn');if(w){w.disabled=false;err(!q.code?'ماكو إنترنت، جرب بعد شوية.':/^TOO_MANY/.test(q.message||'')?'محاولات هواي. انتظر شوية وجرب مرة ثانية.':'كلمة السر غلط.','wp')}}finally{wbusy=0}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)wgone=Date.now();else if(wun&&wgone&&Date.now()-wgone>3e5){wun=false;if(/^#(admin|clients|team|push|pdf)/.test(location.hash))render()}});
+// signing out locks again for whoever signs in next
+document.addEventListener('click',e=>{if(e.target.closest('[data-out],[data-cout]'))setTimeout(()=>{if(!desk())wun=false})});
 {const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches,h=V.home;
 V.home=()=>{const x=h();return !ios||app||load('nohint',0)?x:x.replace('</section>','</section><div class="alert hint"><b>خلي التطبيق على شاشتك</b><ol class="steps"><li>افتح هاي الصفحة بـ Safari، واضغط زر المشاركة (مربع بيه سهم لفوگ).</li><li>اختار «إضافة إلى الشاشة الرئيسية» وبعدها «إضافة».</li></ol><button class="btn out" data-nohint>تمام، اخفيها</button></div>')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-nohint]')){save('nohint',1);render(1)}})}
