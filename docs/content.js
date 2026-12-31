@@ -195,7 +195,67 @@ window.CONTENT={
    "$other": {
     ".validate": false
    }
+  },
+  "content": {
+   ".read": true,
+   ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   ".validate": "newData.hasChildren(['rev','json'])",
+   "rev": {
+    ".validate": "newData.isNumber() && (!data.exists() || newData.val() > data.val()) && newData.val() < now + 600000"
+   },
+   "json": {
+    ".validate": "newData.isString() && newData.val().length <= 4000000"
+   },
+   "$other": {
+    ".validate": false
+   }
+  },
+  "pushon": {
+   ".read": true,
+   ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+   ".validate": "newData.isBoolean()"
+  },
+  "files": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   ".indexOn": [
+    "t"
+   ],
+   "$f": {
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || ((auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.child('d').exists() && !data.child('gone').exists()))",
+    ".validate": "$f.matches(/^[a-z0-9]{4,30}$/) && newData.hasChildren(['t'])",
+    "d": {
+     ".validate": "newData.isString() && newData.val().length <= 300000"
+    },
+    "gone": {
+     ".validate": "newData.val() === true"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "pdfs": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   "$f": {
+    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+    "$n": {
+     ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.exists() && (!data.exists() || data.val() === newData.val())",
+     ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 3000000"
+    }
+   }
+  },
+  "pubdocs": {
+   "$f": {
+    ".read": true,
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+    "$n": {
+     ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 3000000"
+    }
+   }
   }
  }
 }
-;window.WEBV=32;
+;window.WEBV=35;
