@@ -97,7 +97,7 @@ window.CONTENT={
    ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
    "$u": {
     ".read": "auth != null && auth.uid === $u",
-    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL' && !newData.exists()",
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && !newData.exists()",
     "msgs": {
      "$m": {
       ".write": "auth != null && !data.exists() && newData.exists() && ((auth.uid === $u && newData.child('by').val() === 'c') || ((auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.child('by').val() === 'a'))",
@@ -143,7 +143,7 @@ window.CONTENT={
    ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
    "$u": {
     ".read": "auth != null && auth.uid === $u",
-    ".write": "auth != null && (((auth.uid === $u || root.child('admins').child(auth.uid).exists()) && newData.exists()) || auth.token.email === 'OWNER_EMAIL')",
+    ".write": "auth != null && ((auth.uid === $u && newData.exists()) || root.child('admins').child(auth.uid).exists() || auth.token.email === 'OWNER_EMAIL')",
     "name": {
      ".validate": "newData.isString() && newData.val().length <= 60"
     },
@@ -198,7 +198,7 @@ window.CONTENT={
   },
   "content": {
    ".read": true,
-   ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
    ".validate": "newData.hasChildren(['rev','json'])",
    "rev": {
     ".validate": "newData.isNumber() && (!data.exists() || newData.val() > data.val()) && newData.val() < now + 600000"
@@ -221,7 +221,7 @@ window.CONTENT={
     "t"
    ],
    "$f": {
-    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || ((auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.child('d').exists() && !data.child('gone').exists()))",
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.exists() && (auth.token.email === 'OWNER_EMAIL' || !data.child('gone').exists())",
     ".validate": "$f.matches(/^[a-z0-9]{4,30}$/) && newData.hasChildren(['t'])",
     "d": {
      ".validate": "newData.isString() && newData.val().length <= 300000"
@@ -240,7 +240,7 @@ window.CONTENT={
   "pdfs": {
    ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
    "$f": {
-    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && !newData.exists()",
     "$n": {
      ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.exists() && (!data.exists() || data.val() === newData.val())",
      ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 3000000"
@@ -250,7 +250,7 @@ window.CONTENT={
   "pubdocs": {
    "$f": {
     ".read": true,
-    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
     "$n": {
      ".validate": "$n.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 3000000"
     }
@@ -258,4 +258,4 @@ window.CONTENT={
   }
  }
 }
-;window.WEBV=42;
+;window.WEBV=46;
