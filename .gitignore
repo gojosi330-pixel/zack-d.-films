@@ -15,3 +15,9 @@ out/
 
 # Patient photos stay out of the repository
 ad-dubai-clinic/img/
+# Signing key of the app
+*.p12
+*.jks
+# Clinic photo and generated copy of app/content.json
+app/www/clinic.jpg
+app/www/content.js
