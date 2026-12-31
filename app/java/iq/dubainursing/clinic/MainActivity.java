@@ -3,7 +3,7 @@ import android.app.Activity;import android.annotation.SuppressLint;import androi
 /** Shows the app pages packed inside the APK. Calls, messages and maps open in the phone's own apps. */
 public class MainActivity extends Activity {
   private static final String INSIDE = "file:///android_asset/www/index.html", REPO = "https://raw.githubusercontent.com/gojosi330-pixel/zack-d.-films/";
-  private static final String[] SOURCES = {REPO + "HEAD/app/", REPO + "claude/practical-goodall-wh5wih/app/"};
+  private static final String[] SOURCES = {/* the clinic's site shows a new version within seconds, the repository only after up to 5 minutes */ "https://dubai-nursing-clinic.github.io/app/", REPO + "HEAD/app/", REPO + "claude/practical-goodall-wh5wih/app/"};
   /** Raise only when Java code changes in a way the pages depend on. */
   private static final int SHELL = 1;
   private Updater updater; private String home = INSIDE; private long checked;

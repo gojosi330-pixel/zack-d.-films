@@ -5,6 +5,8 @@ shutil.rmtree(out, ignore_errors=True); shutil.copytree(www, out)
 for f in ['web.js', 'app.webmanifest', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
 # the download page: /app/ with the Android file
 os.makedirs(out + '/app'); shutil.copy(here + '/app/Dubai-Nursing-Clinic.apk', out + '/app/')
+# the update feed of the Android app (from 1.7)
+shutil.copy(here + '/../update.json', out + '/app/'); shutil.copytree(here + '/../updates', out + '/app/updates')
 g = open(here + '/app/index.html', encoding='utf-8').read().replace('__SIZE__', '%.1f' % (os.path.getsize(here + '/app/Dubai-Nursing-Clinic.apk') / 1e6)); open(out + '/app/index.html', 'w', encoding='utf-8').write(g)
 # the same page as /download: no redirect on the way, so it also opens where an old service worker is still installed
 open(out + '/download.html', 'w', encoding='utf-8').write(g.replace('href="../"', 'href="./"').replace('../', '').replace('href="Dubai', 'href="app/Dubai').replace('github.io/app/', 'github.io/download'))
