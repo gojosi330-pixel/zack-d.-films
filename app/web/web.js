@@ -8,4 +8,4 @@ render(1);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a page left open, or an app started from the home screen, asks whether the site has a newer version. Each version is offered once per visit, so a slow cache cannot make it ask again and again
 const newer=async()=>{try{const v=+(await(await fetch('version.txt',{cache:'no-store'})).text());if(v>(window.WEBV||0)&&sessionStorage.offered!==String(v)){sessionStorage.offered=v;appUpdated()}}catch{}};
-setTimeout(newer,1600);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
+newer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
