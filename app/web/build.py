@@ -3,6 +3,8 @@ import glob, json, os, shutil
 here = os.path.dirname(os.path.abspath(__file__)); www = here + '/../www'; out = here + '/../../docs'
 shutil.rmtree(out, ignore_errors=True); shutil.copytree(www, out)
 for f in ['web.js', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
+# the paper reader's source, which the founder's Cloudflare account copies from the public site repository (app/reader)
+shutil.copytree(here + '/../reader', out + '/reader', ignore=shutil.ignore_patterns('node_modules', '.wrangler'))
 # the download page: /app/ with the Android file
 os.makedirs(out + '/app'); shutil.copy(here + '/app/Dubai-Nursing-Clinic.apk', out + '/app/')
 # the update feed of the Android app (from 1.7)
@@ -19,6 +21,6 @@ for a, b in (('<link rel="stylesheet"', head + '<link rel="stylesheet"'), ('<scr
     assert s.count(a) == 1, a
     s = s.replace(a, b)
 open(p, 'w', encoding='utf-8').write(s); open(out + '/.nojekyll', 'w').close()
-files = ['./'] + sorted(os.path.relpath(f, out) for f in glob.glob(out + '/**/*', recursive=True) if os.path.isfile(f) and '/app/' not in f[len(out):] and not f.endswith(('download.html', 'iphone.mp4', 'iphone.jpg')) and not f.endswith(('LICENSE', 'index.html')))
+files = ['./'] + sorted(os.path.relpath(f, out) for f in glob.glob(out + '/**/*', recursive=True) if os.path.isfile(f) and '/app/' not in f[len(out):] and '/reader/' not in f[len(out):] and not f.endswith(('download.html', 'iphone.mp4', 'iphone.jpg')) and not f.endswith(('LICENSE', 'index.html')))
 open(out + '/sw.js', 'w').write(open(here + '/sw.js').read().replace('__V__', v).replace('__FILES__', json.dumps(files)))
 print('docs: version', v, len(files), 'files')
