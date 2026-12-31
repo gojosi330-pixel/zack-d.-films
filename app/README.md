@@ -3,4 +3,6 @@
 - `www/` pages of the app, `content.json` what the clinic can change (services, offers, phone, address).
 - Installed apps read `app/content.json` from the default branch (and the working branch) and use the copy with the highest `rev`.
 - The owner edits in the app: five taps on the logo in the top bar. Publishing uses the owner's own fine-grained GitHub token, kept only on that phone.
+- Chat (`www/chat.js`) runs on the clinic's own Firebase project; `firebase-rules.json` lets a customer read only their own chat and the owner's email read all. It is off until `chatKey` and `chatDb` are published.
+- Client files stay on the owner's phone behind the phone lock and are never published.
 - `sh build.sh` builds the signed APK. The signing key and the clinic photo `www/clinic.jpg` are not in the repository.
