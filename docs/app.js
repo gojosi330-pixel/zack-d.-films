@@ -124,6 +124,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.rm){if(!d.sure){d.sure=1;return toast('اضغط مرة ثانية حتى تنمسح')}mv(d.rm,(l,i)=>l.splice(i,1))}
  else if(d.up)mv(d.up,(l,i)=>l.splice(i-1,0,l.splice(i,1)[0]));else if(d.icon)mv('services.'+d.icon.split('.')[0],(l,i)=>l[i].icon=d.icon.split('.')[1]);
  else if(d.nopic){const c=ed(),[o,l]=at(c,d.nopic);o[l]='';put(c);again()}});
-// a new version was downloaded: switch on the home page, where nothing is being typed; elsewhere it waits
-let fresh=false;const swap=()=>{if(fresh&&!document.body.classList.contains('gate')&&['','home',...document.body.classList.contains('staff')?['chat']:[]].includes(location.hash.slice(1))){fresh=false;window.Native?.restart?.()}};window.appUpdated=()=>{fresh=true;swap()};
+// a new version is ready: a notice covers the screen and one tap switches to it. While something is being typed it waits for the next page
+let fresh=false;const typing=()=>[...document.querySelectorAll('#main input:not([readonly]):not([type=file]),#main textarea')].some(x=>x===document.activeElement||x.value!==x.defaultValue);
+const swap=()=>{if(!fresh||$('#upd')||typing())return;const x=document.createElement('div');x.id='upd';x.setAttribute('role','alertdialog');x.setAttribute('aria-modal','true');x.setAttribute('aria-labelledby','updt');x.innerHTML=`<div><img src="logo.svg" alt=""><h1 id="updt">اكو تحديث جديد</h1><p class="lead">اضغط الزر ويتحدث التطبيق مباشرة. معلوماتك تبقى مثل ما هي.</p><button class="btn" data-upd>حدّث هسه</button></div>`;document.body.append(x);x.querySelector('button').focus()};
+window.appUpdated=()=>{fresh=true;swap()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]');if(!b)return;b.disabled=true;b.textContent='ديتحدث...';save('upd',window.WEBV||0);setTimeout(()=>window.Native?.restart?window.Native.restart():location.reload(),250)});
+{const u=load('upd',null);if(u!==null){localStorage.removeItem('upd');if((window.WEBV||0)>u)setTimeout(()=>toast('تحدث التطبيق ✓'),1700)}}
 addEventListener('hashchange',()=>{render();swap()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
