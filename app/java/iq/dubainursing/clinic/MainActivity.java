@@ -1,5 +1,5 @@
 package iq.dubainursing.clinic;
-import android.app.Activity;import android.annotation.SuppressLint;import android.app.KeyguardManager;import android.app.NotificationManager;import android.content.pm.PackageManager;import android.os.Build;import android.os.PowerManager;import android.provider.Settings;import java.io.*;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
+import android.app.Activity;import android.annotation.SuppressLint;import android.app.KeyguardManager;import android.app.NotificationManager;import android.content.pm.PackageInstaller;import android.content.pm.PackageManager;import android.os.Build;import android.os.PowerManager;import android.provider.Settings;import java.io.*;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
 /** Shows the app pages packed inside the APK. Calls, messages and maps open in the phone's own apps. */
 public class MainActivity extends Activity {
   private static final String INSIDE = "file:///android_asset/www/index.html", REPO = "https://raw.githubusercontent.com/gojosi330-pixel/zack-d.-films/";
@@ -24,6 +24,11 @@ public class MainActivity extends Activity {
     /** on, off (notifications not allowed) or battery (the phone may stop them when idle) */
     @JavascriptInterface public String alerts() { return !getSystemService(NotificationManager.class).areNotificationsEnabled() ? "off" : !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()) ? "battery" : "on"; }
     @JavascriptInterface public void ok() { new Thread() { public void run() { updater.ok(); } }.start(); }
+    @JavascriptInterface public int code() { return Installer.code(MainActivity.this); }
+    /** Look for new pages now. */
+    @JavascriptInterface public void check() { runOnUiThread(new Runnable() { public void run() { checked = 0; update(); } }); }
+    /** Download and install the newest app. The pages hear about it through installState(). */
+    @JavascriptInterface public void install() { runOnUiThread(new Runnable() { public void run() { install1(); } }); }
     @JavascriptInterface public void restart() { runOnUiThread(new Runnable() { public void run() { open(); } }); }
     @SuppressWarnings("deprecation") @JavascriptInterface public void unlock() {
       runOnUiThread(new Runnable() { public void run() {
@@ -55,8 +60,30 @@ public class MainActivity extends Activity {
     try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { /* no such screen on this phone */ }
   }
   @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { super.onRequestPermissionsResult(q, p, r); if (q == 4 && r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) battery(); }
+  private boolean installing;
+  private void tell(final String s) { runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("window.installState&&installState('" + s + "')", null); } }); }
+  private void install1() {
+    if (installing) return;
+    if (!Installer.allowed(this)) {
+      tell("allow");
+      try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { tell("fail"); }
+      return;
+    }
+    installing = true;
+    new Thread() { public void run() {
+      try { byte[] b = Installer.download(); Installer.verify(MainActivity.this, b); Installer.install(MainActivity.this, b); tell("ready"); } catch (Exception e) { tell("fail"); }
+      installing = false;
+    } }.start();
+  }
+  /** Android's answer to the install: it wants the person's yes, or it failed. After a success the app is closed and replaced. */
+  @SuppressWarnings("deprecation") private void installed(Intent i) {
+    if (i == null || !Installer.DONE.equals(i.getAction())) return;
+    int s = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE); i.setAction(Intent.ACTION_MAIN);
+    if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) { Intent x = i.getParcelableExtra(Intent.EXTRA_INTENT); try { if (x != null) startActivity(x); } catch (ActivityNotFoundException e) { tell("fail"); } }
+    else if (s != PackageInstaller.STATUS_SUCCESS) tell(s == PackageInstaller.STATUS_FAILURE_ABORTED ? "no" : "fail");
+  }
   private void chat(Intent i) { if (i == null || !"chat".equals(i.getAction())) return; i.setAction(Intent.ACTION_MAIN); web.evaluateJavascript("location.hash='chat'", null); }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); chat(i); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); chat(i); installed(i); }
   @Override protected void onPause() { super.onPause(); Alerts.visible = false; }
   private void open() { int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl("chat".equals(getIntent().getAction()) ? home + "#chat" : home); getIntent().setAction(Intent.ACTION_MAIN); web.clearHistory(); }
   private void assets(String from, File to) throws IOException {

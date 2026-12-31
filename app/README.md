@@ -21,3 +21,4 @@
 ## Download page
 
 https://dubai-nursing-clinic.github.io/download (the address to give out) and /app/ come from `web/app/`. After building a new APK, copy it to `web/app/Dubai-Nursing-Clinic.apk` and run `python3 web/build.py`.
+Installed apps older than that APK offer it: `publish.sh` writes its versionCode to `update.json` as `apk`. Publish the site first, then push the branch. From 1.4 on the app downloads and installs it itself (`Installer.java`).
