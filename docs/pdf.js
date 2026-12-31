@@ -2,7 +2,7 @@
 // ---- PDF files. Public ones live in the repository (app/files) and everyone can open them.
 // Files attached to a client stay in this phone's own database and are never uploaded.
 const PMAX=10e6,CMAX=15e6;
-let dbp;const idb=()=>dbp??=new Promise((y,n)=>{const r=indexedDB.open('files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>y(r.result);r.onerror=()=>{dbp=null;n(r.error)}});
+let dbp;const idb=()=>dbp=dbp||new Promise((y,n)=>{const r=indexedDB.open('files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>y(r.result);r.onerror=()=>{dbp=null;n(r.error)}});
 const fx=async(mode,fn)=>{const d=await idb();return new Promise((y,n)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>y(r.result);t.onerror=t.onabort=()=>n(t.error)})};
 const fget=k=>fx('readonly',s=>s.get(k)),fput=(k,v)=>fx('readwrite',s=>s.put(v,k)),fdel=k=>fx('readwrite',s=>s.delete(k));
 const bin64=b=>{let o='';for(let i=0;i<b.length;i+=8190)o+=btoa(String.fromCharCode(...b.subarray(i,i+8190)));return o},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -17,7 +17,7 @@ const cliDocs=c=>`<h2>ملفات الزبون</h2>${(c.docs||[]).map(d=>drow(d.n
 document.addEventListener('change',async e=>{const d=e.target.dataset,file=e.target.files?.[0];if(!file||!('pdfpub'in d||d.pdfcli))return;
  try{const pub='pdfpub'in d,b=await readPdf(file,pub?PMAX:CMAX);if(!b)return;const id=nid();
  if(pub){await fput('p-'+id,b);const c=ed();c.docs.push({title:title(file),file:id+'.pdf'});if(put(c)){again();toast('انضاف. اضغط انشر للكل')}}
- else{await fput('c-'+id,b);const l=clients(),c=l.find(x=>x.id===d.pdfcli);(c.docs??=[]).push({id,n:title(file),t:now(),s:b.length});c.at=now();if(putC(l)){const y=scrollY;render(1);scrollTo(0,y);toast('انضاف لملف الزبون')}else await fdel('c-'+id)}}catch{toast('ما انحفظ الملف، يمكن ذاكرة الموبايل ممتلئة')}});
+ else{await fput('c-'+id,b);const l=clients(),c=l.find(x=>x.id===d.pdfcli);(c.docs=c.docs||[]).push({id,n:title(file),t:now(),s:b.length});c.at=now();if(putC(l)){const y=scrollY;render(1);scrollTo(0,y);toast('انضاف لملف الزبون')}else await fdel('c-'+id)}}catch{toast('ما انحفظ الملف، يمكن ذاكرة الموبايل ممتلئة')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.pdfrm){if(!d.sure){d.sure=1;b.style.color='#b3261e';return toast('اضغط مرة ثانية حتى ينمسح')}const[ci,id]=d.pdfrm.split('.'),l=clients(),c=l.find(x=>x.id===ci);c.docs=c.docs.filter(x=>x.id!==id);c.at=now();if(putC(l)){await fdel('c-'+id).catch(()=>{});const y=scrollY;render(1);scrollTo(0,y);toast('انمسح الملف')}}
  else if('zoom'in d){zoom=zoom===1?2:1;b.textContent=zoom===1?'كبّر':'صغّر';draw()}});
@@ -25,7 +25,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 async function pushDocs(c,note){const old=new Set(LIVE.docs.map(d=>d.file));let i=0;const add=c.docs.filter(d=>!old.has(d.file));for(const d of add){note(`ديرفع ملف ${++i} من ${add.length}...`);const p='app/files/'+d.file,b=await fget('p-'+d.file.slice(0,-4));if(!b)return'ملف "'+d.title+'" مو موجود بهذا الموبايل. امسحه وارفعه من جديد.';const g=await api('GET',null,p);if(g.ok)continue;if(g.status!==404)return why(g.status);const r=await api('PUT',{message:'Add PDF to the clinic app',content:bin64(b)},p);if(!r.ok)return why(r.status)}return''}
 async function dropDocs(files){for(const f of files)try{const p='app/files/'+f,g=await api('GET',null,p);if(g.ok)await api('DELETE',{message:'Remove PDF from the clinic app',sha:(await g.json()).sha},p);await fdel('p-'+f.slice(0,-4))}catch{}}
 // ---- viewer (pdf.js), loaded on first use
-let lib;const need=s=>new Promise((y,n)=>{const x=document.createElement('script');x.src=s;x.onload=y;x.onerror=n;document.head.append(x)}),engine=()=>lib??=(async()=>{await need('lib/pdf.worker.min.js');await need('lib/pdf.min.js')})().catch(e=>{lib=null;throw e});
+let lib;const need=s=>new Promise((y,n)=>{const x=document.createElement('script');x.src=s;x.onload=y;x.onerror=n;document.head.append(x)}),engine=()=>lib=lib||(async()=>{await need('lib/pdf.worker.min.js');await need('lib/pdf.min.js')})().catch(e=>{lib=null;throw e});
 let zoom=1,cur=null,vg=0;
 const pdfUrl=f=>FROM.map(u=>u.replace(/content\.json$/,'files/'+f));
 async function bytes(k){const l=await fget(k).catch(()=>null);if(l)return l;if(k[0]!=='p')return null;for(const u of pdfUrl(k.slice(2)+'.pdf'))try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(isPdf(b)){fput(k,b).catch(()=>{});return b}}}catch{}return null}
