@@ -1,5 +1,5 @@
 window.CONTENT={
- "rev": 2,
+ "rev": 3,
  "phone": "07826620560",
  "whatsapp": "9647826620560",
  "slogan": "صحتك تستاهل الاهتمام",
@@ -71,8 +71,8 @@ window.CONTENT={
   "العناية التمريضية بالحالات المرضية",
   "متابعة المريض والإرشادات التمريضية"
  ],
- "chatKey": "",
- "chatDb": "",
+ "chatKey": "AIzaSyBzmFRH7RlEU2zg7oPiCKbSRqDhDGmfWAU",
+ "chatDb": "https://dubai-clinic-e7488-default-rtdb.europe-west1.firebasedatabase.app",
  "docs": []
 }
 ;window.RULES={
@@ -113,4 +113,4 @@ window.CONTENT={
     }
   }
 }
-;window.WEBV=6;
+;window.WEBV=8;
