@@ -1,0 +1,16 @@
+-nowarn
+-source
+8
+-target
+8
+-bootclasspath
+/tmp/claude-0/s/232968799879/scratchpad/sdk14/a.jar
+-d
+/tmp/claude-0/s/232968799879/scratchpad/sdk14/out
+java/iq/dubainursing/clinic/MainActivity.java
+java/iq/dubainursing/clinic/Updater.java
+java/iq/dubainursing/clinic/WatchService.java
+java/iq/dubainursing/clinic/Inbox.java
+java/iq/dubainursing/clinic/Alerts.java
+java/iq/dubainursing/clinic/CheckJob.java
+java/iq/dubainursing/clinic/BootReceiver.java

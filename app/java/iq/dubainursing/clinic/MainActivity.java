@@ -1,5 +1,5 @@
 package iq.dubainursing.clinic;
-import android.app.Activity;import android.app.KeyguardManager;import java.io.*;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
+import android.app.Activity;import android.annotation.SuppressLint;import android.app.KeyguardManager;import android.app.NotificationManager;import android.content.pm.PackageManager;import android.os.Build;import android.os.PowerManager;import android.provider.Settings;import java.io.*;import android.content.ActivityNotFoundException;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;import android.widget.Toast;
 /** Shows the app pages packed inside the APK. Calls, messages and maps open in the phone's own apps. */
 public class MainActivity extends Activity {
   private static final String INSIDE = "file:///android_asset/www/index.html", REPO = "https://raw.githubusercontent.com/gojosi330-pixel/zack-d.-films/";
@@ -12,6 +12,17 @@ public class MainActivity extends Activity {
   private String saving;
   /** Used only by the owner's pages: phone lock before client files, and saving a backup file. */
   private class Native {
+    /** The pages are signed in to the chat: watch for new messages. ask = the person tapped "turn on". */
+    @JavascriptInterface public void watch(final String cfg, final boolean ask) {
+      runOnUiThread(new Runnable() { public void run() {
+        try { owner = new Inbox(cfg).owner; } catch (Exception e) { return; }
+        Alerts.save(getApplicationContext(), cfg); if (ask) permit();
+      } });
+    }
+    @JavascriptInterface public void room(String id) { Alerts.room = id == null ? "" : id; }
+    @JavascriptInterface public void unwatch() { runOnUiThread(new Runnable() { public void run() { Alerts.stop(getApplicationContext()); } }); }
+    /** on, off (notifications not allowed) or battery (the phone may stop them when idle) */
+    @JavascriptInterface public String alerts() { return !getSystemService(NotificationManager.class).areNotificationsEnabled() ? "off" : !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()) ? "battery" : "on"; }
     @JavascriptInterface public void ok() { new Thread() { public void run() { updater.ok(); } }.start(); }
     @JavascriptInterface public void restart() { runOnUiThread(new Runnable() { public void run() { open(); } }); }
     @SuppressWarnings("deprecation") @JavascriptInterface public void unlock() {
@@ -29,7 +40,25 @@ public class MainActivity extends Activity {
       } });
     }
   }
-  private void open() { int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl(home); web.clearHistory(); }
+  private boolean asked, owner;
+  private void permit() {
+    if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+      if (Build.VERSION.SDK_INT >= 33 && !asked) { asked = true; requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4); return; }
+      try { startActivity(Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { say("فعّل الإشعارات من إعدادات الموبايل"); }
+      return;
+    }
+    battery();
+  }
+  @SuppressLint("BatteryLife") private void battery() {
+    if (!owner) return; // customers only need the 15 minute check
+    if (getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) return;
+    try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { /* no such screen on this phone */ }
+  }
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { super.onRequestPermissionsResult(q, p, r); if (q == 4 && r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) battery(); }
+  private void chat(Intent i) { if (i == null || !"chat".equals(i.getAction())) return; i.setAction(Intent.ACTION_MAIN); web.evaluateJavascript("location.hash='chat'", null); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); chat(i); }
+  @Override protected void onPause() { super.onPause(); Alerts.visible = false; }
+  private void open() { int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl("chat".equals(getIntent().getAction()) ? home + "#chat" : home); getIntent().setAction(Intent.ACTION_MAIN); web.clearHistory(); }
   private void assets(String from, File to) throws IOException {
     String[] l = getAssets().list(from);
     if (l != null && l.length > 0) { to.mkdirs(); for (String n : l) assets(from + "/" + n, new File(to, n)); return; }
@@ -43,7 +72,7 @@ public class MainActivity extends Activity {
       if (fresh) runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("window.appUpdated&&appUpdated()", null); } });
     } }.start();
   }
-  @Override protected void onResume() { super.onResume(); update(); }
+  @Override protected void onResume() { super.onResume(); Alerts.visible = true; update(); web.evaluateJavascript("window.alertsUI&&alertsUI()", null); }
   private void say(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);

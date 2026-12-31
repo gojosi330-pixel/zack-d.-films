@@ -76,41 +76,88 @@ window.CONTENT={
  "docs": []
 }
 ;window.RULES={
-  "rules": {
-    "chats": {
-      ".read": "auth != null && auth.token.email === 'OWNER_EMAIL'",
-      "$u": {
-        ".read": "auth != null && auth.uid === $u",
-        ".write": "auth != null && auth.token.email === 'OWNER_EMAIL' && !newData.exists()",
-        "msgs": {
-          "$m": {
-            ".write": "auth != null && !data.exists() && newData.exists() && ((auth.uid === $u && newData.child('by').val() === 'c') || (auth.token.email === 'OWNER_EMAIL' && newData.child('by').val() === 'a'))",
-            ".validate": "newData.hasChildren(['by', 'x', 't'])",
-            "by": { ".validate": "newData.isString()" },
-            "x": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000" },
-            "t": { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
-          }
-        },
-        "$other": { ".validate": false }
-      }
+ "rules": {
+  "admins": {
+   ".read": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+   "$u": {
+    ".read": "auth != null && auth.uid === $u",
+    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+    "name": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
     },
-    "index": {
-      ".read": "auth != null && auth.token.email === 'OWNER_EMAIL'",
-      "$u": {
-        ".read": "auth != null && auth.uid === $u",
-        ".write": "auth != null && ((auth.uid === $u && newData.exists()) || auth.token.email === 'OWNER_EMAIL')",
-        "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "tel": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "last": { ".validate": "newData.isString() && newData.val().length <= 80" },
-        "t": { ".validate": "newData.val() === now" },
-        "lastC": { ".validate": "newData.val() === now" },
-        "lastA": { ".validate": "newData.val() === now && auth.token.email === 'OWNER_EMAIL'" },
-        "seenC": { ".validate": "newData.val() === now" },
-        "seenA": { ".validate": "newData.val() === now && auth.token.email === 'OWNER_EMAIL'" },
-        "$other": { ".validate": false }
-      }
+    "tel": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "$other": {
+     ".validate": false
     }
+   }
+  },
+  "chats": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   "$u": {
+    ".read": "auth != null && auth.uid === $u",
+    ".write": "auth != null && auth.token.email === 'OWNER_EMAIL' && !newData.exists()",
+    "msgs": {
+     "$m": {
+      ".write": "auth != null && !data.exists() && newData.exists() && ((auth.uid === $u && newData.child('by').val() === 'c') || ((auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) && newData.child('by').val() === 'a'))",
+      ".validate": "newData.hasChildren(['by', 'x', 't'])",
+      "by": {
+       ".validate": "newData.isString()"
+      },
+      "x": {
+       ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+      },
+      "t": {
+       ".validate": "newData.val() === now"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "index": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   "$u": {
+    ".read": "auth != null && auth.uid === $u",
+    ".write": "auth != null && (((auth.uid === $u || root.child('admins').child(auth.uid).exists()) && newData.exists()) || auth.token.email === 'OWNER_EMAIL')",
+    "name": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "tel": {
+     ".validate": "newData.isString() && newData.val().length <= 20 && ((auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists()) || newData.val() + '@dubai-clinic-e7488.firebaseapp.com' === auth.token.email)"
+    },
+    "last": {
+     ".validate": "newData.isString() && newData.val().length <= 80"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "lastC": {
+     ".validate": "newData.val() === now"
+    },
+    "lastA": {
+     ".validate": "newData.val() === now && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())"
+    },
+    "seenC": {
+     ".validate": "newData.val() === now"
+    },
+    "seenA": {
+     ".validate": "newData.val() === now && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())"
+    },
+    "acc": {
+     ".validate": "newData.val() === true && newData.parent().child('tel').val() + '@dubai-clinic-e7488.firebaseapp.com' === auth.token.email"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
   }
+ }
 }
-;window.WEBV=8;
+;window.WEBV=11;

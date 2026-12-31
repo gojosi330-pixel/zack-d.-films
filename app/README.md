@@ -11,3 +11,9 @@
 - Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.
 - iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). It is for customers only; the owner's panel stays in the Android app.
 - The address given to customers is https://dubai-nursing-clinic.github.io. After `publish.sh`, `sh web/site.sh` copies `docs/` to that site's own repository.
+
+## Accounts, admins and notifications (app 1.3)
+
+- When the chat is connected, a customer signs up once with name, mobile number and password (`GATE` in `www/chat.js`). The number is not checked by SMS. Forgotten password: delete the account in Firebase (Authentication, Users) and the customer signs up again.
+- The founder signs in with the Firebase email ("دخول صاحب العيادة") and gets the control panel. "الأدمنية" adds an admin by mobile number. An admin sees only the customers' messages and can answer them. The database rules enforce this: publish `firebase-rules.json` with the founder's email in place of `OWNER_EMAIL`.
+- Notifications are in the Android app only: founder and admins have a live connection (`WatchService`), customers a check every 15 minutes (`CheckJob`). Message text is not shown in a notification.
