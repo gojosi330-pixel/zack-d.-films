@@ -6,7 +6,7 @@ class Inbox {
   static class Gone extends IOException { Gone(String s) { super(s); } }
   static class Alert { final String id, name; final long t; Alert(String i, String n, long t) { id = i; name = n; this.t = t; } }
   String auth = "https://securetoken.googleapis.com";
-  private final String db, key, uid; final boolean owner; private String refresh, token; private long until;
+  private final String db, key; final String uid; final boolean owner; private String refresh, token; private long until;
   Inbox(String cfg) throws JSONException {
     JSONObject c = new JSONObject(cfg); db = c.getString("db"); key = c.getString("key"); uid = c.getString("uid"); owner = c.getBoolean("owner"); refresh = c.getString("refresh");
     if (!db.matches("https?://[A-Za-z0-9.:-]+") || !uid.matches("[A-Za-z0-9_-]{1,128}")) throw new JSONException("config");

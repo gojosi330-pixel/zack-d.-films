@@ -23,7 +23,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void expect() { runOnUiThread(new Runnable() { public void run() { Alerts.expect(getApplicationContext()); } }); }
     /** Turn notifications on: Android's question, or its settings page once it no longer asks. Works without an account. */
     @JavascriptInterface public void permit() { runOnUiThread(new Runnable() { public void run() { MainActivity.this.permit(); } }); }
-    @JavascriptInterface public void room(String id) { Alerts.room = id == null ? "" : id; }
+    @JavascriptInterface public void room(String id) { Alerts.room = id == null ? "" : id; Alerts.read(MainActivity.this, Alerts.room); }
+    /** This phone's address for push messages, empty where Google's services are missing. */
+    @JavascriptInterface public String push() { return Alerts.address(MainActivity.this); }
     @JavascriptInterface public void unwatch() { runOnUiThread(new Runnable() { public void run() { Alerts.stop(getApplicationContext()); } }); }
     /** on, off (notifications not allowed) or battery (the phone may stop them when idle) */
     @JavascriptInterface public String alerts() { return !getSystemService(NotificationManager.class).areNotificationsEnabled() ? "off" : !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()) ? "battery" : "on"; }
@@ -110,6 +112,11 @@ public class MainActivity extends Activity {
     } }.start();
   }
   @Override protected void onResume() { super.onResume(); Alerts.visible = true; update(); web.evaluateJavascript("window.alertsUI&&alertsUI()", null); }
+  private void address() {
+    try { com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnSuccessListener(this, new com.google.android.gms.tasks.OnSuccessListener<String>() { public void onSuccess(String t) {
+      if (t == null) return; Alerts.address(getApplicationContext(), t); web.evaluateJavascript("window.pushReady&&pushReady()", null);
+    } }); } catch (RuntimeException e) { /* no push on this phone: the live connection and the 15 minute check go on */ }
+  }
   private void say(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -117,7 +124,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setTextZoom(100);
     s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
-    web.addJavascriptInterface(new Native(), "Native"); Alerts.channels(this);
+    web.addJavascriptInterface(new Native(), "Native"); Alerts.channels(this); address();
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.setWebViewClient(new WebViewClient() {
       @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {

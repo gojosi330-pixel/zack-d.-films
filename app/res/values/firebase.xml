@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's public address in the clinic's Firebase project (from google-services.json); not a secret. -->
+<resources>
+  <string name="google_app_id" translatable="false">1:242748487731:android:3a1c4dfcd9855f9bafcb46</string>
+  <string name="gcm_defaultSenderId" translatable="false">242748487731</string>
+  <string name="google_api_key" translatable="false">AIzaSyDfTa2dpcekLxZBVRxa-kcqp3-FgS_VPq4</string>
+  <string name="project_id" translatable="false">dubai-clinic-e7488</string>
+</resources>

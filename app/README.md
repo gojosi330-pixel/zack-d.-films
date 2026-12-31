@@ -5,7 +5,8 @@
 - The owner edits in the app: five taps on the logo in the top bar. Publishing uses the owner's own fine-grained GitHub token, kept only on that phone.
 - Chat (`www/chat.js`) runs on the clinic's own Firebase project; `firebase-rules.json` lets a customer read only their own chat and the owner's email read all. It is off until `chatKey` and `chatDb` are published.
 - Client files stay on the owner's phone behind the phone lock and are never published.
-- `sh build.sh` builds the signed APK. The signing key and the clinic photo `www/clinic.jpg` are not in the repository.
+- `sh build.sh` builds the signed APK with Gradle. The signing key and the clinic photo `www/clinic.jpg` are not in the repository.
+- Push: a customer's phone puts its address in `index/<uid>/push`; the app of the owner or admin who answers sends through Firebase Cloud Messaging with the send-only key in `pushkey` (loaded by the owner in the app, never in this repository).
 
 - Public PDFs are stored in `files/`; PDFs of clients stay in the phone. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).
 - Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.

@@ -29,12 +29,25 @@ class Alerts {
     try { if (new Inbox(cfg).owner || left(c) > 0) { Intent i = new Intent(c, WatchService.class); if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i); } } catch (Exception e) { /* not allowed right now: the 15 minute check goes on */ }
   }
   static void stop(Context c) { store(c).edit().clear().apply(); c.getSystemService(JobScheduler.class).cancel(1); c.stopService(new Intent(c, WatchService.class)); c.getSystemService(NotificationManager.class).cancelAll(); }
+  private static void show(Context c, String id, String name, long t, boolean owner) {
+    c.getSystemService(NotificationManager.class).notify(id, 2, build(c, MSG).setContentTitle(owner ? name.isEmpty() ? "زبون" : name : "عيادة دبي التمريضية").setContentText(owner ? "دزلك رسالة جديدة" : "العيادة ردت على رسالتك").setAutoCancel(true).setShowWhen(true).setWhen(t).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL).setCategory(Notification.CATEGORY_MESSAGE).build());
+  }
+  /** A message from Google's push service: the clinic has answered this account. It arrives even when the app is closed. */
+  static synchronized void push(Context c, String uid, long t) {
+    try { if (config(c) == null || !uid.equals(new Inbox(config(c)).uid)) return; } catch (org.json.JSONException e) { return; }
+    SharedPreferences s = store(c); if (t <= s.getLong("mark", 0)) return; s.edit().putLong("mark", t).apply();
+    if (visible && uid.equals(room)) return; channels(c); show(c, uid, "", t, false);
+  }
+  static void read(Context c, String id) { if (!id.isEmpty()) c.getSystemService(NotificationManager.class).cancel(id, 2); }
+  /** This phone's address at the push service; kept apart from the account, so signing out does not lose it. */
+  static void address(Context c, String a) { c.getSharedPreferences("push", Context.MODE_PRIVATE).edit().putString("address", a).apply(); }
+  static String address(Context c) { return c.getSharedPreferences("push", Context.MODE_PRIVATE).getString("address", ""); }
   /** One notification per conversation; the same message never rings twice. */
   static synchronized void check(Context c, Inbox in) throws Exception {
     List<Inbox.Alert> l = in.unseen(); if (config(c) == null) return; channels(c);
     NotificationManager n = c.getSystemService(NotificationManager.class); SharedPreferences s = store(c); long mark = s.getLong("mark", 0), top = mark; Set<String> open = new HashSet<String>();
     for (Inbox.Alert a : l) { open.add(a.id); top = Math.max(top, a.t); if (a.t <= mark || visible && a.id.equals(room)) continue;
-      n.notify(a.id, 2, build(c, MSG).setContentTitle(in.owner ? a.name.isEmpty() ? "زبون" : a.name : "عيادة دبي التمريضية").setContentText(in.owner ? "دزلك رسالة جديدة" : "العيادة ردت على رسالتك").setAutoCancel(true).setShowWhen(true).setWhen(a.t).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL).setCategory(Notification.CATEGORY_MESSAGE).build()); }
+      show(c, a.id, a.name, a.t, in.owner); }
     if (top > mark) s.edit().putLong("mark", top).apply();
     for (StatusBarNotification x : n.getActiveNotifications()) if (x.getId() == 2 && !open.contains(x.getTag())) n.cancel(x.getTag(), 2);
   }

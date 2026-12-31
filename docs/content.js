@@ -174,11 +174,28 @@ window.CONTENT={
     "push": {
      ".validate": "newData.isString() && newData.val().length <= 400"
     },
+    "pushw": {
+     ".validate": "newData.isString() && newData.val().length <= 400"
+    },
     "$other": {
      ".validate": false
     }
    }
+  },
+  "pushkey": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   ".write": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+   ".validate": "!newData.exists() || newData.hasChildren(['e','k'])",
+   "e": {
+    ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().endsWith('@dubai-clinic-e7488.iam.gserviceaccount.com') && !newData.val().beginsWith('firebase-adminsdk')"
+   },
+   "k": {
+    ".validate": "newData.isString() && newData.val().length <= 4000"
+   },
+   "$other": {
+    ".validate": false
+   }
   }
  }
 }
-;window.WEBV=28;
+;window.WEBV=30;
