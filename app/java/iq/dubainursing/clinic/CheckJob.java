@@ -5,7 +5,7 @@ public class CheckJob extends JobService {
   @Override public boolean onStartJob(final JobParameters p) {
     final String cfg = Alerts.config(this); if (cfg == null) return false;
     new Thread() { public void run() {
-      try { Inbox in = new Inbox(cfg); if (in.owner && !WatchService.on) Alerts.start(CheckJob.this); Alerts.check(CheckJob.this, in); } catch (Inbox.Gone e) { Alerts.stop(CheckJob.this); } catch (Exception e) { /* offline: next time */ }
+      try { Inbox in = new Inbox(cfg); if ((in.owner || Alerts.left(CheckJob.this) > 0) && !WatchService.on) Alerts.start(CheckJob.this); Alerts.check(CheckJob.this, in); } catch (Inbox.Gone e) { Alerts.stop(CheckJob.this); } catch (Exception e) { /* offline: next time */ }
       jobFinished(p, false);
     } }.start(); return true;
   }

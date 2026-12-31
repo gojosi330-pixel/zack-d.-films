@@ -19,6 +19,8 @@ public class MainActivity extends Activity {
         Alerts.save(getApplicationContext(), cfg); if (ask) permit();
       } });
     }
+    /** The customer has just sent a message: the answer should ring at once. */
+    @JavascriptInterface public void expect() { runOnUiThread(new Runnable() { public void run() { Alerts.expect(getApplicationContext()); } }); }
     @JavascriptInterface public void room(String id) { Alerts.room = id == null ? "" : id; }
     @JavascriptInterface public void unwatch() { runOnUiThread(new Runnable() { public void run() { Alerts.stop(getApplicationContext()); } }); }
     /** on, off (notifications not allowed) or battery (the phone may stop them when idle) */
@@ -45,10 +47,16 @@ public class MainActivity extends Activity {
       } });
     }
   }
-  private boolean asked, owner;
+  private boolean owner;
+  /** New phones keep notifications off until the app asks, so it asks by itself the first time it is opened. Android shows its question twice at most; after that only the settings page can turn them on. */
+  private boolean ask(int most) {
+    if (Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return false;
+    android.content.SharedPreferences s = getSharedPreferences("app", MODE_PRIVATE); int n = s.getInt("asked", 0); if (n >= most) return false;
+    s.edit().putInt("asked", n + 1).apply(); requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4); return true;
+  }
   private void permit() {
     if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
-      if (Build.VERSION.SDK_INT >= 33 && !asked) { asked = true; requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4); return; }
+      if (ask(2)) return;
       try { startActivity(Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { say("فعّل الإشعارات من إعدادات الموبايل"); }
       return;
     }
@@ -107,7 +115,8 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setTextZoom(100);
     s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
-    web.addJavascriptInterface(new Native(), "Native");
+    web.addJavascriptInterface(new Native(), "Native"); Alerts.channels(this);
+    web.postDelayed(new Runnable() { public void run() { if (!isFinishing() && Alerts.visible) ask(1); } }, 2500);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     web.setWebViewClient(new WebViewClient() {
       @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
