@@ -17,3 +17,7 @@
 - When the chat is connected, a customer signs up once with name, mobile number and password (`GATE` in `www/chat.js`). The number is not checked by SMS. Forgotten password: delete the account in Firebase (Authentication, Users) and the customer signs up again.
 - The founder signs in with the Firebase email ("دخول صاحب العيادة") and gets the control panel. "الأدمنية" adds an admin by mobile number. An admin sees only the customers' messages and can answer them. The database rules enforce this: publish `firebase-rules.json` with the founder's email in place of `OWNER_EMAIL`.
 - Notifications are in the Android app only: founder and admins have a live connection (`WatchService`), customers a check every 15 minutes (`CheckJob`). Message text is not shown in a notification.
+
+## Download page
+
+https://dubai-nursing-clinic.github.io/app/ comes from `web/app/`. After building a new APK, copy it to `web/app/Dubai-Nursing-Clinic.apk` and run `python3 web/build.py`.
