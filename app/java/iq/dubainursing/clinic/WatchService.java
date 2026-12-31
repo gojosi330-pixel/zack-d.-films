@@ -1,6 +1,6 @@
 package iq.dubainursing.clinic;
 import android.app.*;import android.content.*;import android.content.pm.ServiceInfo;import android.os.*;
-/** Keeps a live connection, so a message rings at once even when the app is closed: always for the owner and admins, for a customer during the hour after writing. */
+/** Keeps a live connection, so a message rings at once even when the app is closed: always for the owner and admins, for a customer during the 12 hours after opening the chat. */
 public class WatchService extends Service {
   static volatile boolean on; private volatile boolean end; private volatile Inbox in; private Thread run;
   private final Handler clock = new Handler(Looper.getMainLooper()); private final Runnable over = new Runnable() { public void run() { stopSelf(); } };

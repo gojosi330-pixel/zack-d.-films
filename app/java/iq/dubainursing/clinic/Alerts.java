@@ -19,9 +19,10 @@ class Alerts {
     SharedPreferences s = store(c); String old = s.getString("cfg", null); if (!cfg.equals(old)) { s.edit().putString("cfg", cfg).apply(); c.stopService(new Intent(c, WatchService.class)); }
     channels(c); start(c);
   }
-  /** A customer who has just written gets the answer at once: a live connection for an hour, after that the 15 minute check. */
-  static void expect(Context c) { if (config(c) == null) return; store(c).edit().putLong("live", System.currentTimeMillis() + 3600000L).apply(); start(c); }
-  static long left(Context c) { return Math.min(store(c).getLong("live", 0) - System.currentTimeMillis(), 3600000L); }
+  /** A customer who has just written gets the answer at once: a live connection for 12 hours, after that the 15 minute check. */
+  static final long LIVE = 12 * 3600000L;
+  static void expect(Context c) { if (config(c) == null) return; store(c).edit().putLong("live", System.currentTimeMillis() + LIVE).apply(); start(c); }
+  static long left(Context c) { return Math.min(store(c).getLong("live", 0) - System.currentTimeMillis(), LIVE); }
   static void start(Context c) {
     String cfg = config(c); if (cfg == null) return;
     c.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(1, new ComponentName(c, CheckJob.class)).setPeriodic(15 * 60000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
