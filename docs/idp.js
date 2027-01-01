@@ -2,8 +2,8 @@
 // depend on it): Google is linked to it once, after that one tap is enough. Google's page opens in the browser and comes back through g.html.
 // The Google email is never asked for: Firebase would join it to an account with the same email (the founder's) and drop that account's password.
 const GID='242748487731-pjc3jbmhn2agmld8bkecc07p5u8i10me.apps.googleusercontent.com',SITE='https://dubai-nursing-clinic.github.io/',GPAGE=EP.g||SITE+'g.html',GURL=EP.ga||'https://accounts.google.com/o/oauth2/v2/auth';
-// GOPEN turns true once the return address is registered with Google
-const GOPEN=false,gon=()=>ready()&&(GOPEN||!!EP.g)&&(window.Native?!!window.Native.gtake:!!EP.g||location.href.startsWith(SITE)),rnd=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>x.toString(16).padStart(2,'0')).join('');
+// GOPEN: the return address is registered with Google (Google Cloud > Credentials > Web client > Authorized redirect URIs)
+const GOPEN=true,gon=()=>ready()&&(GOPEN||!!EP.g)&&(window.Native?!!window.Native.gtake:!!EP.g||location.href.startsWith(SITE)),rnd=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const jwt=t=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return{}}};
 const sha=async s=>crypto.subtle?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join(''):'';
 let gg=null;// a Google person without an account yet: {c: Google's answer, j: temporary account, has: the number has an account}
