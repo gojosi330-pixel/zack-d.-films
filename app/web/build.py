@@ -2,7 +2,7 @@
 import glob, json, os, shutil
 here = os.path.dirname(os.path.abspath(__file__)); www = here + '/../www'; out = here + '/../../docs'
 shutil.rmtree(out, ignore_errors=True); shutil.copytree(www, out)
-for f in ['web.js', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
+for f in ['web.js', 'g.html', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
 # the paper reader's source, which the founder's Cloudflare account copies from the public site repository (app/reader)
 shutil.copytree(here + '/../reader', out + '/reader', ignore=shutil.ignore_patterns('node_modules', '.wrangler'))
 # the download page: /app/ with the Android file

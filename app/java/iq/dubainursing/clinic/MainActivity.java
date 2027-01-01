@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void check() { runOnUiThread(new Runnable() { public void run() { checked = 0; update(); } }); }
     /** Download and install the newest app. The pages hear about it through installState(). */
     @JavascriptInterface public void install() { runOnUiThread(new Runnable() { public void run() { install1(); } }); }
+    /** Google's answer, brought back by the browser; the pages check that they asked for it. Given once. */
+    @JavascriptInterface public String gtake() { String s = google; google = null; return s == null ? "" : s; }
     @JavascriptInterface public void restart() { runOnUiThread(new Runnable() { public void run() { open(); } }); }
     @SuppressWarnings("deprecation") @JavascriptInterface public void unlock() {
       runOnUiThread(new Runnable() { public void run() {
@@ -106,10 +108,12 @@ public class MainActivity extends Activity {
     if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) { Intent x = i.getParcelableExtra(Intent.EXTRA_INTENT); try { if (x != null) startActivity(x); } catch (ActivityNotFoundException e) { tell("fail"); } }
     else if (s != PackageInstaller.STATUS_SUCCESS) tell(s == PackageInstaller.STATUS_FAILURE_ABORTED ? "no" : "fail");
   }
+  private volatile String google;
+  private void google(Intent i) { Uri u = i == null ? null : i.getData(); if (u == null || !"dubaiclinic".equals(u.getScheme())) return; google = u.getEncodedQuery(); i.setData(null); i.setAction(Intent.ACTION_MAIN); }
   private void chat(Intent i) { if (i == null || !"chat".equals(i.getAction())) return; i.setAction(Intent.ACTION_MAIN); web.evaluateJavascript("location.hash='chat'", null); }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); chat(i); installed(i); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); google(i); if (google != null) web.evaluateJavascript("window.gtake&&gtake()", null); chat(i); installed(i); }
   @Override protected void onPause() { super.onPause(); Alerts.visible = false; }
-  private void open() { int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl("chat".equals(getIntent().getAction()) ? home + "#chat" : home); getIntent().setAction(Intent.ACTION_MAIN); web.clearHistory(); }
+  private void open() { google(getIntent()); int v = updater.begin(); home = v == 0 ? INSIDE : Uri.fromFile(new File(updater.dir(v), "index.html")).toString(); web.loadUrl("chat".equals(getIntent().getAction()) ? home + "#chat" : home); getIntent().setAction(Intent.ACTION_MAIN); web.clearHistory(); }
   private void assets(String from, File to) throws IOException {
     String[] l = getAssets().list(from);
     if (l != null && l.length > 0) { to.mkdirs(); for (String n : l) assets(from + "/" + n, new File(to, n)); return; }
