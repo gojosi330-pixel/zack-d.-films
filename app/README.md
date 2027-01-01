@@ -11,6 +11,7 @@
 - Public PDFs are stored in `files/`; PDFs of clients are kept in the phone and, once the current `firebase-rules.json` is published, in the clinic's database (`files`, `pdfs`), readable by the founder and admins only. App content edited in the app then goes to `content` / `pubdocs` there; the newer of that and `content.json` is shown. `www/lib` is Mozilla pdf.js 3.11 (Apache 2.0).
 - Installed apps (1.2 and later) also fetch new pages by themselves: `sh publish.sh`, commit, push. A version that fails to draw twice is dropped.
 - A customer's profile and readings are kept with their account (`www/sync.js`, database node `mine`, readable by that account only) and merged when they sign in again. It needs the current `firebase-rules.json` published; until then they stay on the phone and the page says so.
+- Daily accounts (`www/fin.js`, database node `fin`, one record per day): income, salaries, expenses and notes in Iraqi dinars, for the founder and the admins only; what is left is always calculated. The founder's panel shows the rules button again whenever the published rules lack `fin`.
 - iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). The panel works there too; it has no phone lock, so it asks for the account's password (`web/web.js`).
 - The address given to customers is https://dubai-nursing-clinic.github.io. After `publish.sh`, `sh web/site.sh` copies `docs/` to that site's own repository.
 

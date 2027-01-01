@@ -271,7 +271,32 @@ window.CONTENT={
      ".validate": false
     }
    }
+  },
+  "fin": {
+   ".read": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+   "$d": {
+    ".write": "auth != null && (auth.token.email === 'OWNER_EMAIL' || root.child('admins').child(auth.uid).exists())",
+    ".validate": "$d.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['t'])",
+    "i": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000000000"
+    },
+    "w": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000000000"
+    },
+    "x": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000000000"
+    },
+    "n": {
+     ".validate": "newData.isString() && newData.val().length <= 500"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
   }
  }
 }
-;window.WEBV=58;window.WEBN="1.1.11";
+;window.WEBV=59;window.WEBN="1.1.12";
