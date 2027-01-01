@@ -2,7 +2,7 @@
 // content: the copy packed in the app, the newest published copy, then the owner's own unpublished changes
 const REPO='gojosi330-pixel/zack-d.-films',FILE='app/content.json',FROM=['HEAD','claude/practical-goodall-wh5wih'].map(b=>`https://raw.githubusercontent.com/${REPO}/${b}/${FILE}`);
 const $=s=>document.querySelector(s),ic=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`,esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));window.saved?.(k);return true}catch{toast('ما گدرنا نحفظ، ذاكرة الموبايل ممتلئة');return false}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));window.saved?.(k);return true}catch{if(k!=='content'&&localStorage.content){localStorage.removeItem('content');return save(k,v)}toast('ما گدرنا نحفظ، ذاكرة الموبايل ممتلئة');return false}};
 const S=(v,n=400)=>typeof v==='string'?v.slice(0,n):'',IMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,pic=v=>typeof v==='string'&&v.length<600000&&IMG.test(v)?v:'',A=v=>Array.isArray(v)?v.slice(0,60):[];
 const ICONS=['scalpel','bolt','heart','ear','ring','stitch','skin','cup','pulse','drop','needle','grid'];
 // anything read from the network or storage is reduced to the known fields
