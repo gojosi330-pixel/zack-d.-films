@@ -1,0 +1,20 @@
+'use strict';
+// ---- who uses the app: everybody who signed in, for the founder and the admins only (the database rules let nobody else read "index").
+// name, number and the last time the app was opened; health details of the customer's own profile are theirs and are not shown here.
+// "t" is the customer's last visit. Older versions also wrote it with the clinic's answers, so a time equal to lastA is not a visit.
+const visT=c=>Math.max(Number(c.lastC)||0,Number(c.seenC)||0,c.t!==c.lastA&&Number(c.t)||0);
+const visL=()=>Object.entries(inbox||{}).filter(([k,c])=>c&&c.acc===true&&/^[\w-]+$/.test(k)).map(([k,c])=>({k,n:S(c.name,60)||'بدون اسم',tel:S(c.tel,20),t:visT(c),last:S(c.last,80),m:Number(c.lastC)||0})).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'ar'));
+window.visN=()=>inbox?` (${visL().length})`:'';
+const vwhen=t=>{if(!t)return'بعده ما مسجل';const d=new Date(t),h=d.getHours(),x=`${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'صباحاً':'مساءً'}`,g=n=>new Date(Date.now()-n*864e5).toDateString()===d.toDateString();return`${g(0)?'اليوم':g(1)?'البارحة':day(t)}، ${x}`};
+const vfile=v=>clients().find(c=>c.tel&&c.tel===v.tel);
+let vq='',ver=0;
+const vrows=()=>{if(!inbox)return`<p class="note">${ver?'ماكو إنترنت. تطلع القائمة وحدها من يرجع.':'دتنفتح...'}</p>`;const s=dig(vq).trim(),L=visL().filter(v=>!s||`${v.n} ${v.tel}`.includes(s));return L.slice(0,300).map(v=>`<button class="row tap" data-go="vis/${v.k}"><div><b>${esc(v.n)}</b><small><bdi dir="ltr">${esc(v.tel)}</bdi></small><small>آخر دخول: ${vwhen(v.t)}</small></div>${ic('left')}</button>`).join('')+(L.length>300?'<p class="note">اكو أكثر. اكتب الاسم أو الرقم حتى تلگاه.</p>':'')||`<p class="note">${s?'ماكو زائر بهذا الاسم أو الرقم.':'بعد محد سجل دخول.'}</p>`};
+const vtop=()=>{const L=visL(),td=new Date().toDateString();return`<div><b>${inbox?L.length:'-'}</b><span>كل المسجلين</span></div><div><b>${inbox?L.filter(v=>v.t&&new Date(v.t).toDateString()===td).length:'-'}</b><span>دخلوا اليوم</span></div>`};
+const vone=k=>{const v=visL().find(x=>x.k===k);if(!v)return`<h1>زائرين التطبيق</h1><p class="note">${inbox?'هذا الزائر ما موجود.':ver?'ماكو إنترنت.':'دتنفتح...'}</p>`;const c=vfile(v),ok=okTel(v.tel);
+ return`<h1>${esc(v.n)}</h1><dl class="vd"><div><dt>رقم الموبايل</dt><dd><bdi dir="ltr">${esc(v.tel)||'-'}</bdi></dd></div><div><dt>آخر دخول</dt><dd>${vwhen(v.t)}</dd></div><div><dt>آخر رسالة منه</dt><dd>${v.m?vwhen(v.m):'ما راسلنا بعد'}</dd></div><div><dt>ملفه بالعيادة</dt><dd>${c?'موجود':'ماكو'}</dd></div></dl>
+<button class="btn" data-go="chat/${v.k}">${ic('chat')}راسله بالتطبيق</button>${ok?`<div class="btns"><a class="btn out" href="tel:${v.tel}">${ic('phone')}اتصل</a><a class="btn out" href="https://wa.me/964${v.tel.slice(1)}">${ic('send')}واتساب</a></div>`:''}${c?`<button class="btn out" data-go="clients/${c.id}" style="margin-top:10px">${ic('doc')}افتح ملفه</button>`:`<button class="btn out" data-tofile="${v.k}" style="margin-top:10px">${ic('doc')}سويله ملف</button>`}`};
+V.vis=o=>{if(!desk())return V.admin();if(locked())return LOCK;if(!isAdmin())return V.chat();setTimeout(vget);return o?`<div id="v1">${vone(o)}</div>`:`<h1>زائرين التطبيق</h1><p class="lead">كل شخص سجل دخول بالتطبيق أو بالموقع. تطلع لصاحب العيادة والأدمنية بس.</p><div class="vn" id="vtop">${vtop()}</div><label for="vq">دوّر بالاسم أو الرقم</label><input id="vq" type="search" autocomplete="off" value="${esc(vq)}"><div id="vrows" style="margin-top:8px">${vrows()}</div>`};
+const vdraw=()=>{const[p,o]=location.hash.slice(1).split('/');if(p!=='vis')return;const put=(s,h)=>{const x=$(s);if(x&&x.dataset.h!==h){x.innerHTML=h;x.dataset.h=h}};if(o)put('#v1',vone(o));else{put('#vtop',vtop());put('#vrows',vrows())}};
+async function vget(){if(!isAdmin())return;try{inbox=await rq('GET','index')||{};ver=0;badge()}catch(e){ver=1;if(e.code===401||e.code===403)role()}vdraw()}
+document.addEventListener('input',e=>{if(e.target.id==='vq'){vq=e.target.value;vdraw()}});
+setInterval(()=>{if(!document.hidden&&/^#vis/.test(location.hash))vget()},15000);

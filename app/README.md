@@ -14,6 +14,7 @@
 - Daily accounts (`www/fin.js`, database node `fin`, one record per day): income, salaries, expenses and notes in Iraqi dinars, for the founder and the admins only; what is left is always calculated. The founder's panel shows the rules button again whenever the published rules lack `fin`.
 - Photos and case films on the home page: `www/ads.js`, files in `web/ad` (served at `/app/ad/` of the site, for the app too; not part of the update).
 - Staff (`www/emp.js`): attendance and income per person by day, month and year, for the founder and the admins only. Stored in the existing `files` node as `emplist` and `empYYYYMM`, so it needs no new rules. The names are typed in the app, never in this public repository.
+- Visitors (`www/vis.js`): everybody who signed in, with name, number and last visit, for the founder and the admins only. It reads the existing `index` node, so no new rules are needed: `t` there is the customer's last visit (sent by `role()` in `chat.js`, at most every 10 minutes), and `last` marks the rows that are conversations.
 - iPhone / browser version: `web/` + `www/` are built into `../docs` by `publish.sh` and served by GitHub Pages (Settings > Pages > this branch, `/docs`). The panel works there too; whoever signed in stays signed in until they sign out, and a cookie carries the sign-in to the home-screen app (`web/web.js`).js`).
 - The address given to customers is https://dubai-nursing-clinic.github.io. After `publish.sh`, `sh web/site.sh` copies `docs/` to that site's own repository.
 
