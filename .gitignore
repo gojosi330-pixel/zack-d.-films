@@ -24,3 +24,5 @@ app/www/content.js
 !app/updates/*.zip
 app/www/version.txt
 app/.gradle/
+!app/web/ad/*.mp4
+!docs/app/ad/*.mp4
