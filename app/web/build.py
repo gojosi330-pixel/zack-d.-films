@@ -6,7 +6,7 @@ for f in ['web.js', 'g.html', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *ma
 # the paper reader's source, which the founder's Cloudflare account copies from the public site repository (app/reader)
 shutil.copytree(here + '/../reader', out + '/reader', ignore=shutil.ignore_patterns('node_modules', '.wrangler'))
 # the download page: /app/ with the Android file
-os.makedirs(out + '/app'); shutil.copy(here + '/app/Dubai-Nursing-Clinic.apk', out + '/app/')
+os.makedirs(out + '/app'); shutil.copytree(here + '/ad', out + '/app/ad'); shutil.copy(here + '/app/Dubai-Nursing-Clinic.apk', out + '/app/')
 # the update feed of the Android app (from 1.7)
 shutil.copy(here + '/../update.json', out + '/app/'); shutil.copytree(here + '/../updates', out + '/app/updates')
 g = open(here + '/app/index.html', encoding='utf-8').read().replace('__SIZE__', '%.1f' % (os.path.getsize(here + '/app/Dubai-Nursing-Clinic.apk') / 1e6)); open(out + '/app/index.html', 'w', encoding='utf-8').write(g)
