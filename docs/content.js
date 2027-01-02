@@ -299,4 +299,4 @@ window.CONTENT={
   }
  }
 }
-;window.WEBV=70;window.WEBN="1.1.23";
+;window.WEBV=71;window.WEBN="1.1.24";
