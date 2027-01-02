@@ -2,7 +2,7 @@
 import glob, json, os, shutil
 here = os.path.dirname(os.path.abspath(__file__)); www = here + '/../www'; out = here + '/../../docs'
 shutil.rmtree(out, ignore_errors=True); shutil.copytree(www, out)
-for f in ['web.js', 'g.html', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
+for f in ['web.js', 'push.js', 'g.html', 'app.webmanifest', 'iphone.mp4', 'iphone.jpg', *map(os.path.basename, glob.glob(here + '/icon-*.png'))]: shutil.copy(f'{here}/{f}', out)
 # the paper reader's source, which the founder's Cloudflare account copies from the public site repository (app/reader)
 shutil.copytree(here + '/../reader', out + '/reader', ignore=shutil.ignore_patterns('node_modules', '.wrangler'))
 # the download page: /app/ with the Android file
@@ -17,7 +17,7 @@ head = ('<meta name="theme-color" content="#ffffff"><meta name="description" con
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عيادة دبي">'
         '<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">'
         '<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="logo.svg">')
-for a, b in (('<link rel="stylesheet"', head + '<link rel="stylesheet"'), ('<script src="pdf.js"></script>', '<script src="pdf.js"></script><script src="web.js"></script>')):
+for a, b in (('<link rel="stylesheet"', head + '<link rel="stylesheet"'), ('<script src="pdf.js"></script>', '<script src="pdf.js"></script><script src="web.js"></script><script src="push.js"></script>')):
     assert s.count(a) == 1, a
     s = s.replace(a, b)
 open(p, 'w', encoding='utf-8').write(s); open(out + '/.nojekyll', 'w').close()
