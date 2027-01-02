@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '8.5.2' }
+android {
+  namespace 'iq.dubainursing.clinic'
+  compileSdk 34
+  defaultConfig { applicationId 'iq.dubainursing.clinic'; minSdk 24; targetSdk 34; resourceConfigurations += ['ar', 'en'] }
+  sourceSets { main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['java']; res.srcDirs = ['res']; assets.srcDirs = ['out/b/assets'] } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+  signingConfigs { clinic { storeFile System.getenv('KEY') ? file(System.getenv('KEY')) : null; storeType 'PKCS12'; storePassword System.getenv('PASS'); keyPassword System.getenv('PASS'); keyAlias System.getenv('ALIAS') } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.txt'; signingConfig signingConfigs.clinic } }
+  lint { checkReleaseBuilds false }
+}
+layout.buildDirectory = file('out/gradle')
+dependencies { implementation('com.google.firebase:firebase-messaging:24.1.0') }

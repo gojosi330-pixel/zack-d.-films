@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app_name">عيادة دبي التمريضية</string><color name="white">#ffffff</color>
+<style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/white</item><item name="android:statusBarColor">@color/white</item><item name="android:windowLightStatusBar">true</item><item name="android:navigationBarColor">#ff0a2a78</item><item name="android:colorAccent">#ff1668dc</item></style></resources>

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#020722}canvas{display:block}</style><canvas id="c"></canvas><canvas id="o" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "The warning inside": end card (three.js) and the transparent overlay (clinic badge + captions)
+import {Stage,tex,clamp,panel,text,line,fit,spring,prog,eo} from './lib.js';import {LOGO,logo3d,enter,shot,ord,add,GOLD} from './scenes.js';
+const F='node_modules/@fontsource/cairo/files/';for(const w of[700,800,900])for(const[s,r]of[['arabic','U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF'],['latin','U+0000-00FF,U+2000-206F']]){const f=new FontFace('Cairo',`url(${F}cairo-${s}-${w}-normal.woff2)`,{weight:w,unicodeRange:r});await f.load();document.fonts.add(f)}
+await tex('front');const st=new Stage(document.getElementById('c'));
+const end=shot({t0:0,seed:91,bg:{photo:'front',tint:0x0a2a8c},dust:60,push:9,build(S){const L=logo3d(.98);S.I.add(L);
+ const sh='rgba(0,5,40,.55)',n=fit('عيادة دبي التمريضية',960,{size:128,shadow:sh}),e=text('Dubai Nursing Clinic',{size:66,weight:800,ltr:true,ls:3,color:'#cfe4ff'}),a=fit('صحتك تستاهل الاهتمام',900,{size:92,color:GOLD,shadow:sh}),b=text('Your Health Deserves',{size:58,weight:800,ltr:true,color:'#ffffff'}),b2=text('Professional Care',{size:58,weight:800,ltr:true,color:'#ffffff'});
+ n.position.y=205;e.position.y=78;a.position.y=-58;b.position.y=-182;b2.position.y=-258;for(const q of[n,e,a,b,b2]){ord(q,60);S.I.add(q)}
+ const c=add(S.P,panel(940,190,95,{ta:.62,tint:0xffffff,ref:100})),num=text('0782 662 0560',{size:116,ltr:true,color:['#1c86ff','#0a4fd0','#082a8c']});num.position.set(0,-2,30);c.add(num);ord(num,6);
+ const d2=add(S.P,panel(940,215,84,{ta:.2,tint:0x0b2f9a,ref:100})),ad=fit('النجف الأشرف – حي النداء',840,{size:64}),ad2=fit('بداية شارع المجمعات  •  24 ساعة',840,{size:54,weight:700,color:'#ffe08a'});ad.position.set(0,44,30);ad2.position.set(0,-46,30);d2.add(ad,ad2);ord(ad,6);ord(ad2,6);
+ return(t,d)=>{Object.assign(S.bg,{z:1.12-d*.008,l:3.8,d:.55,db:.3});const s=spring(t,-.05,1.1,4.4);L.position.set(0,560,60);L.scale.setScalar(Math.max(.01,s*(1+.02*Math.sin(t*2.4))));L.rotation.set(.05*Math.sin(t),(1-s)*2.4+.34*Math.sin(t*.9),0);L.drop.rotation.y=t;
+  n.anim(t,[.15,.32,.5]);e.m.a.value=eo(prog(t,.55,.5));a.anim(t,[.72,1.1,1.75]);b.m.a.value=eo(prog(t,2.7,.5));b2.m.a.value=eo(prog(t,2.95,.5));
+  enter(c,t,1.9,{y:-430,dy:-700});c.m.sw.value=-1.1+2.4*prog(t,3.9,1.1);enter(d2,t,2.15,{y:-655,dy:-600});d2.m.sw.value=-1.1+2.4*prog(t,4.2,1.1)}}});
+window.grabEnd=t=>{st.scene(end,t,0);st.out(t,-1,1,0,0);return document.getElementById('c').toDataURL('image/jpeg',.95)};
+const o=document.getElementById('o'),x=o.getContext('2d'),R=s=>new Path2D(s),PD=R(LOGO.d),PH=R(LOGO.h),PP=R(LOGO.p),CAP=await(await fetch('captions.json')).json();
+const box=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)},ft=(s,w=900)=>x.font=`${w} ${s}px Cairo`;
+const back=k=>{const c=1.9;return 1+(c+1)*(k-1)**3+c*(k-1)**2};
+function badge(t){x.save();x.translate(540,186);const k=back(clamp(t/.5));x.globalAlpha=clamp(t/.25);x.scale(k,k);
+ const w=600,h=128;x.shadowColor='rgba(0,8,40,.45)';x.shadowBlur=26;x.shadowOffsetY=8;box(-w/2,-h/2,w,h,64);const g=x.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(1,'rgba(226,238,255,.92)');x.fillStyle=g;x.fill();x.shadowColor='transparent';x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.95)';x.stroke();
+ x.save();x.translate(236,0);x.scale(.2,.2);x.translate(-834,-360);x.fillStyle='#0a6fe0';x.fill(PD);x.fill(PH);x.fillStyle='#0b2a8f';x.fill(PP);x.restore();
+ x.textAlign='right';x.direction='rtl';x.fillStyle='#0a1f66';ft(44);x.fillText('عيادة دبي التمريضية',172,8);x.direction='ltr';x.fillStyle='#0a6fe0';ft(26,800);x.letterSpacing='2.4px';x.fillText('DUBAI NURSING CLINIC',172,44);x.letterSpacing='0px';
+ x.save();box(-w/2,-h/2,w,h,64);x.clip();const q=((t+1.5)%5)/1.1;if(q<1){const X=-w/2-120+q*(w+240);const l=x.createLinearGradient(X-70,0,X+70,30);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,.85)');l.addColorStop(1,'rgba(255,255,255,0)');x.globalCompositeOperation='overlay';x.fillStyle=l;x.fillRect(-w/2,-h/2,w,h)}x.restore();x.restore()}
+function cap(c,t){const a=clamp((t-c.a+.06)/.16)*clamp((c.out-t)/.14);if(a<=0)return;x.save();x.globalAlpha=a;const words=c.w,n=words.length;let z=c.size||92;
+ // split into one or two rows of similar width
+ let rows;for(;;z-=2){ft(z);const m=words.map(w=>x.measureText(w[0]).width),sp=z*.3,W=(i,j)=>m.slice(i,j).reduce((p,q)=>p+q,0)+sp*(j-i-1);if(W(0,n)<=880){rows=[[0,n]];break}let best=null;for(let i=1;i<n;i++){const q=Math.max(W(0,i),W(i,n));if(!best||q<best[0])best=[q,i]}if(best&&best[0]<=880){rows=[[0,best[1]],[best[1],n]];break}}
+ const m=words.map(w=>x.measureText(w[0]).width),sp=z*.3;x.textAlign='center';x.direction='rtl';x.lineJoin='round';
+ rows.forEach(([i,j],r)=>{const W=m.slice(i,j).reduce((p,q)=>p+q,0)+sp*(j-i-1);let X=540+W/2;for(let k=i;k<j;k++){const[w,s,e]=words[k],cx=X-m[k]/2;X-=m[k]+sp;const p=clamp((t-s+.05)/.2),on=t>=s-.04&&t<e+.04,hi=c.hi?.includes(k);x.save();x.translate(cx,1392+(r-(rows.length-1)/2)*z*1.32+18*(1-p));const u=.9+.1*back(p)+(on?.05:0);x.scale(u,u);x.globalAlpha=a*(.35+.65*p);
+  x.shadowColor='rgba(0,0,20,.7)';x.shadowBlur=22;x.shadowOffsetY=6;x.lineWidth=z*.17;x.strokeStyle='rgba(4,8,34,.88)';x.strokeText(w,0,0);x.shadowColor='transparent';x.fillStyle=hi?c.col:on?'#ffe08a':'#ffffff';x.fillText(w,0,0);x.restore()}});x.restore()}
+// reading labels beside the home devices
+function hud(H,t){const s=clamp((t-H.a)/.28)*clamp((H.b-t)/.18);if(s<=0)return;x.save();x.globalAlpha=s;x.translate(540,1330);const k=.8+.2*back(clamp((t-H.a)/.35)),pu=1+.018*Math.sin(t*9);x.scale(k*pu,k*pu);const w=860,h=190;x.shadowColor=H.gl;x.shadowBlur=50;box(-w/2,-h/2,w,h,50);x.fillStyle='rgba(18,6,16,.78)';x.fill();x.lineWidth=5;x.strokeStyle=H.col;x.stroke();x.shadowBlur=0;
+ const q=clamp((t-H.a-.1)/.7),v=1-(1-q)**3;x.direction='ltr';x.textAlign='left';ft(98);x.fillStyle=H.col;x.fillText(H.v.map(([p,r])=>Math.round(p+(r-p)*v)).join('/'),-w/2+44,38);x.direction='rtl';x.textAlign='right';x.fillStyle='#fff';ft(56);x.fillText(H.l,w/2-44,-8);ft(38,700);x.fillStyle='#ffd9d0';x.fillText(H.u,w/2-44,54);x.restore()}
+window.grabO=t=>{x.clearRect(0,0,1080,1920);for(const h of CAP.hud)hud(h,t);for(const c of CAP.caps)cap(c,t);badge(t);return o.toDataURL('image/png')};window.ready=1;
+</script>

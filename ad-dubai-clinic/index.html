@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>عيادة دبي التمريضية</title><style>body{margin:0;background:#020722}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {Stage,tex,clamp} from './lib.js';import {build,D} from './scenes.js';
+const F='node_modules/@fontsource/cairo/files/';for(const w of[700,800,900])for(const[s,r]of[['arabic','U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF'],['latin','U+0000-00FF,U+2000-206F']]){const f=new FontFace('Cairo',`url(${F}cairo-${s}-${w}-normal.woff2)`,{weight:w,unicodeRange:r});await f.load();document.fonts.add(f)}
+await Promise.all(['front','patient','iv','suture','mole_a','mole_b','bp'].map(tex));
+const st=new Stage(document.getElementById('c')),L=await build(await(await fetch('glyphs.json')).json()),TR=.72;
+window.D=D;window.cuts=L.map(x=>x.t);
+window.renderAt=t=>{let i=0;for(let j=1;j<L.length;j++)if(t>=L[j].t+TR/2)i=j;const n=L[i+1];let k=-1;st.scene(L[i].s,t,0);if(n&&t>n.t-TR/2){st.scene(n.s,t,1);k=clamp((t-n.t+TR/2)/TR);k=k*k*(3-2*k)}st.out(t,k,i%2?1:-1,clamp((t-D+.5)/.5),Math.max(0,1-t/.35)*.0)};
+window.grab=t=>{renderAt(t);return document.getElementById('c').toDataURL('image/jpeg',.94)};window.ready=1;
+</script>

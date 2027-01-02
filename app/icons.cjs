@@ -1,0 +1,3 @@
+// launcher icons from www/logo.svg
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),l='data:image/svg+xml;base64,'+fs.readFileSync(__dirname+'/www/logo.svg').toString('base64');
+for(const[o,s,w,bg]of[['drawable-nodpi/fg',432,.44,''],['mipmap-xxxhdpi/icon',192,.64,'background:#fff;border-radius:42px']]){const p=await b.newPage({viewport:{width:s,height:s}});await p.setContent(`<body style="margin:0;background:none"><div style="width:${s}px;height:${s}px;display:grid;place-items:center;${bg}"><img src="${l}" style="width:${s*w}px">`);await p.screenshot({path:`${__dirname}/res/${o}.png`,omitBackground:true})}await b.close()})();

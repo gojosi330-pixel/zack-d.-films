@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>عيادة دبي التمريضية</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="app.css">
+<style>body{padding:0}main{max-width:420px;margin:auto;padding:70px 20px;text-align:center}img{height:130px;display:block;margin:0 auto 18px}</style></head>
+<body><main><img src="logo.svg" alt=""><h1 id="t">لحظة، دندخلك...</h1><a class="btn" id="b" hidden style="margin-top:24px">ارجع للتطبيق</a></main>
+<script>
+// Google sends people back here. The answer goes to the pages of this site, or to the Android app when the question came from there (state starts with "a").
+var q=location.hash.slice(1),s=new URLSearchParams(q).get('state')||'';try{history.replaceState(null,'',location.pathname)}catch(e){}
+if(s[0]==='a'){var u='intent://g/?'+q+'#Intent;scheme=dubaiclinic;package=iq.dubainursing.clinic;end',b=document.getElementById('b');b.href=u;b.hidden=false;document.getElementById('t').textContent='اضغط حتى ترجع للتطبيق';location.href=u}
+else{try{if(q)sessionStorage.gret=q}catch(e){}location.replace('./')}
+</script></body></html>
